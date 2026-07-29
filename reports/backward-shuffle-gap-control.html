@@ -121,6 +121,7 @@
     font-family:var(--mono); font-size:12px; color:var(--text-dim); margin-top:10px;
   }
   figcaption b{ color:var(--cyan); }
+  img.fig-exact{ display:block; width:100%; height:auto; }
 
   .attack-row{ display:flex; flex-direction:column; align-items:center; gap:6px; margin-bottom:22px; }
   .attack-label{ font-family:var(--mono); font-size:10.5px; color:var(--text-dim); letter-spacing:0.04em; }
@@ -218,49 +219,7 @@
       <p>Mid-crossover, one foot is committed across the body. That is exactly the moment a good forward changes the picture.</p>
 
       <figure>
-        <div class="fig-frame">
-          <span class="corner tl"></span><span class="corner tr"></span>
-          <span class="corner bl"></span><span class="corner br"></span>
-
-          <div class="attack-row">
-            <svg width="140" height="34" viewBox="0 0 140 34">
-              <path d="M5,6 L35,28 L65,6 L95,28 L125,6" fill="none" stroke="#DCE7EF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M118,3 L128,6 L121,14" fill="none" stroke="#DCE7EF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <div class="attack-label">FORWARD &mdash; DIAGONAL CROSS-UNDER ATTACK</div>
-          </div>
-
-          <div class="fig01-cols">
-            <div class="fig01-col">
-              <div class="roman">I</div>
-              <svg width="100%" height="120" viewBox="0 0 120 120">
-                <path d="M45,8 C65,25 25,45 45,62 C65,79 25,99 45,116" fill="none" stroke="#2FE0FF" stroke-width="3" stroke-linecap="round"/>
-                <path d="M75,8 C95,25 55,45 75,62 C95,79 55,99 75,116" fill="none" stroke="#2FE0FF" stroke-width="3" stroke-linecap="round"/>
-              </svg>
-              <div class="label">C-CUTS + WEIGHT TRANSFER</div>
-            </div>
-            <div class="fig01-col">
-              <div class="roman">II</div>
-              <svg width="100%" height="120" viewBox="0 0 120 120">
-                <path d="M40,8 L80,38 L40,68 L80,98 L60,116" fill="none" stroke="#2FE0FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M80,8 L40,38 L80,68 L40,98 L60,116" fill="none" stroke="#2FE0FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
-                <circle cx="60" cy="38" r="3.5" fill="#2FE0FF"/>
-                <circle cx="60" cy="68" r="3.5" fill="#2FE0FF"/>
-                <circle cx="60" cy="98" r="3.5" fill="#2FE0FF"/>
-              </svg>
-              <div class="label">BACKWARD CROSSOVER</div>
-            </div>
-            <div class="fig01-col">
-              <div class="roman">III</div>
-              <svg width="100%" height="120" viewBox="0 0 120 120">
-                <path d="M30,10 L75,35 L38,60 L83,85 L46,110" fill="none" stroke="#2FE0FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M40,102 L46,110 L36,114" fill="none" stroke="#2FE0FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <div class="label">LATERAL SHUFFLE</div>
-            </div>
-          </div>
-        </div>
-        <figcaption><b>FIG. 01</b> &#47;&#47; three defensive responses to the same diagonal cross-under attack.</figcaption>
+        <img class="fig-exact" src="../assets/fig-01.png" alt="FIG. 01 — three defensive responses to the same diagonal cross-under attack: C-cuts + weight transfer, backward crossover, and lateral shuffle.">
       </figure>
     </section>
 
@@ -311,76 +270,17 @@
       </p>
 
       <figure>
-        <div class="fig-frame">
-          <span class="corner tl"></span><span class="corner tr"></span>
-          <span class="corner bl"></span><span class="corner br"></span>
-          <svg width="100%" height="140" viewBox="0 0 460 140" style="max-width:460px;display:block;margin:0 auto;">
-            <line x1="20" y1="110" x2="200" y2="110" stroke="#7C8FA0" stroke-width="1.5"/>
-            <line x1="20" y1="110" x2="150" y2="30" stroke="#2FE0FF" stroke-width="2.5"/>
-            <path d="M60,110 A40,40 0 0 0 44,79" fill="none" stroke="#7C8FA0" stroke-width="1"/>
-            <text x="66" y="95" fill="#2FE0FF" font-family="Liberation Mono,monospace" font-size="12">Y</text>
-            <text x="20" y="130" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="10.5">ICE</text>
-
-            <line x1="260" y1="110" x2="440" y2="110" stroke="#7C8FA0" stroke-width="1.5"/>
-            <line x1="260" y1="110" x2="420" y2="55" stroke="#2FE0FF" stroke-width="2.5"/>
-            <path d="M300,110 A40,40 0 0 0 280,72" fill="none" stroke="#7C8FA0" stroke-width="1"/>
-            <text x="298" y="90" fill="#2FE0FF" font-family="Liberation Mono,monospace" font-size="12">Y</text>
-            <text x="260" y="130" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="10.5">ICE</text>
-          </svg>
-          <div class="fig0234-cols two">
-            <div class="diagram-label"><b>LOWER Y ANGLE</b><br>(shallower obtuse)</div>
-            <div class="diagram-label"><b>HIGHER Y ANGLE</b><br>(deeper obtuse &#47; more leverage)</div>
-          </div>
-        </div>
-        <figcaption><b>FIG. 02</b> &#47;&#47; the Y angle: obtuse angle of blade to ice.</figcaption>
+        <img class="fig-exact" src="../assets/fig-02.png" alt="FIG. 02 — the Y angle: obtuse angle of blade to ice. Lower Y angle (shallower obtuse) versus higher Y angle (deeper obtuse, more leverage).">
       </figure>
 
-      <figure>
-        <div class="fig-frame">
-          <span class="corner tl"></span><span class="corner tr"></span>
-          <span class="corner bl"></span><span class="corner br"></span>
-          <div class="fig0234-cols">
-
-            <div>
-              <svg width="100%" height="230" viewBox="0 0 260 230">
-                <text x="14" y="18" fill="#2FE0FF" font-family="Liberation Mono,monospace" font-size="12">Y</text>
-                <text x="65" y="42" text-anchor="middle" fill="#DCE7EF" font-family="Liberation Mono,monospace" font-size="10">L / INSIDE</text>
-                <text x="195" y="42" text-anchor="middle" fill="#DCE7EF" font-family="Liberation Mono,monospace" font-size="10">R / OUTSIDE</text>
-                <ellipse cx="65" cy="90" rx="22" ry="38" fill="none" stroke="#2FE0FF" stroke-width="2"/>
-                <ellipse cx="195" cy="90" rx="22" ry="38" fill="none" stroke="#2FE0FF" stroke-width="2"/>
-                <text x="65" y="150" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="10">~10% DRIVE</text>
-                <text x="195" y="150" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="10">~90% DRIVE</text>
-                <text x="65" y="168" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="9.5">[1] INITIATES</text>
-                <text x="195" y="168" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="9.5">[2] FINISHES</text>
-                <path d="M100,205 L155,205" stroke="#2FE0FF" stroke-width="2" marker-end="url(#arrowR)"/>
-                <text x="128" y="225" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="9.5">TRAVEL</text>
-                <defs><marker id="arrowR" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#2FE0FF"/></marker></defs>
-              </svg>
-              <div class="diagram-label"><b>FIG. 03</b> &#47;&#47; lateral shuffle right</div>
-            </div>
-
-            <div>
-              <svg width="100%" height="230" viewBox="0 0 260 230">
-                <text x="14" y="18" fill="#2FE0FF" font-family="Liberation Mono,monospace" font-size="12">Y</text>
-                <text x="65" y="42" text-anchor="middle" fill="#DCE7EF" font-family="Liberation Mono,monospace" font-size="10">L / OUTSIDE</text>
-                <text x="195" y="42" text-anchor="middle" fill="#DCE7EF" font-family="Liberation Mono,monospace" font-size="10">R / INSIDE</text>
-                <ellipse cx="65" cy="90" rx="22" ry="38" fill="none" stroke="#2FE0FF" stroke-width="2"/>
-                <ellipse cx="195" cy="90" rx="22" ry="38" fill="none" stroke="#2FE0FF" stroke-width="2"/>
-                <text x="65" y="150" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="10">~90% DRIVE</text>
-                <text x="195" y="150" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="10">~10% DRIVE</text>
-                <text x="65" y="168" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="9.5">[2] FINISHES</text>
-                <text x="195" y="168" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="9.5">[1] INITIATES</text>
-                <path d="M160,205 L105,205" stroke="#2FE0FF" stroke-width="2" marker-end="url(#arrowL)"/>
-                <text x="128" y="225" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="9.5">TRAVEL</text>
-                <defs><marker id="arrowL" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M8,0 L0,4 L8,8 Z" fill="#2FE0FF"/></marker></defs>
-              </svg>
-              <div class="diagram-label"><b>FIG. 04</b> &#47;&#47; lateral shuffle left</div>
-            </div>
-
-          </div>
-        </div>
-        <figcaption>Edge assignment mirrors by direction &mdash; the outside leg always initiates and can partial-C-cut to steer; the inside leg finishes and carries the ~90% drive.</figcaption>
-      </figure>
+      <div class="fig0234-cols">
+        <figure>
+          <img class="fig-exact" src="../assets/fig-03.png" alt="FIG. 03 — lateral shuffle right. Left foot on the inside edge at ~10% drive initiates with a partial C-cut; right foot on the outside edge at ~90% drive finishes.">
+        </figure>
+        <figure>
+          <img class="fig-exact" src="../assets/fig-04.png" alt="FIG. 04 — lateral shuffle left. Right foot on the inside edge at ~10% drive initiates with a partial C-cut; left foot on the outside edge at ~90% drive finishes.">
+        </figure>
+      </div>
     </section>
 
     <section class="section">
