@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Backward Shuffle for Gap Control &mdash; SKTR Development</title>
+<meta name="description" content="Why defensemen should shuffle, not crossover, when gapping up. An SKTR Development technical report.">
+<style>
+  :root{
+    --bg:#0D1319;
+    --grid-minor:#111924;
+    --grid-major:#161F2B;
+    --panel:#131C26;
+    --panel-border:#3A4A5A;
+    --cyan:#2FE0FF;
+    --cyan-dim:#1A7A94;
+    --text:#DCE7EF;
+    --text-dim:#7C8FA0;
+    --mono: 'Liberation Mono','SFMono-Regular',Consolas,Menlo,monospace;
+    --sans: 'Liberation Sans','Helvetica Neue',Arial,sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:var(--sans);
+    overflow-x:hidden;
+  }
+  body{
+    background-image:
+      repeating-linear-gradient(0deg, var(--grid-minor) 0 1px, transparent 1px 18px),
+      repeating-linear-gradient(90deg, var(--grid-minor) 0 1px, transparent 1px 18px),
+      repeating-linear-gradient(0deg, var(--grid-major) 0 1px, transparent 1px 90px),
+      repeating-linear-gradient(90deg, var(--grid-major) 0 1px, transparent 1px 90px);
+  }
+  .wrap{ max-width:760px; margin:0 auto; padding:0 24px; }
+
+  /* header, shared with home page */
+  header.top{ padding-top:40px; }
+  .wordmark{
+    font-family:var(--mono); font-weight:700; letter-spacing:0.45em;
+    color:var(--cyan); font-size:clamp(11px, 4.2vw, 20px); text-transform:uppercase;
+    white-space:nowrap; text-decoration:none; display:inline-block;
+  }
+  .doc-tag{
+    font-family:var(--mono); font-size:11px; color:var(--text-dim); letter-spacing:0.05em;
+    text-align:right; white-space:nowrap;
+  }
+  .top-row{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  .rule{ margin-top:10px; height:1px; background:var(--cyan-dim); position:relative; }
+  .rule::after{
+    content:""; position:absolute; top:-3px; left:0; right:0; height:7px;
+    background-image:repeating-linear-gradient(to right, var(--cyan-dim) 0 1px, transparent 1px 40px);
+    background-position:top; opacity:0.9;
+  }
+  .back-link{
+    font-family:var(--mono); font-size:11.5px; color:var(--text-dim); text-decoration:none; margin-top:10px; display:inline-block;
+  }
+  .back-link:hover{ color:var(--cyan); }
+  @media (max-width:480px){ .wordmark{ letter-spacing:0.12em; font-size:15px; } }
+  @media (max-width:360px){ .wordmark{ letter-spacing:0.08em; font-size:13px; } }
+
+  /* title block */
+  .titleblock{ padding:44px 0 8px; }
+  .kicker{ font-family:var(--mono); color:var(--cyan); font-size:12px; letter-spacing:0.08em; }
+  h1{ font-size:34px; line-height:1.18; margin:12px 0 0; }
+  .sub{ font-family:var(--mono); color:var(--cyan); font-size:13.5px; margin:14px 0 0; }
+  .meta{ font-family:var(--mono); font-size:11px; color:var(--text-dim); margin-top:18px; }
+  .meta a{ color:var(--cyan-dim); text-decoration:none; }
+  .meta a:hover{ color:var(--cyan); }
+  @media (max-width:600px){ h1{ font-size:26px; } }
+
+  /* panels: short version, field note, about */
+  .panel{
+    background:var(--panel); border:1px solid var(--panel-border); border-left:2px solid var(--cyan);
+    padding:20px 22px; margin-top:30px;
+  }
+  .panel .tag{ font-family:var(--mono); color:var(--cyan); font-size:11.5px; letter-spacing:0.05em; }
+  .panel p{ margin:12px 0 0; font-size:15px; line-height:1.7; }
+  .panel p:first-of-type{ margin-top:12px; }
+
+  /* body copy */
+  article{ font-size:15.5px; line-height:1.75; }
+  article p{ margin:16px 0; }
+  article .dim{ color:var(--text-dim); }
+  .section{ margin-top:56px; }
+  .section-head{ display:flex; align-items:baseline; gap:14px; }
+  .section-num{ font-family:var(--mono); color:var(--cyan-dim); font-size:13px; }
+  .section-title{
+    font-family:var(--sans); font-weight:700; text-transform:uppercase;
+    letter-spacing:0.05em; font-size:15px;
+  }
+  .section-rule{ flex:1; height:1px; background:var(--panel-border); }
+
+  ol.numbered, ul.numbered{ list-style:none; margin:18px 0; padding:0; }
+  ol.numbered li, ul.numbered li{ margin:14px 0; padding-left:0; }
+  ol.numbered b, ul.numbered b{ color:var(--cyan); font-family:var(--mono); font-weight:700; }
+
+  .tenet-list{ margin-top:20px; }
+  .tenet-row{
+    display:grid; grid-template-columns:150px 1fr; gap:16px; padding:12px 0;
+    border-top:1px solid var(--panel-border);
+  }
+  .tenet-row:last-child{ border-bottom:1px solid var(--panel-border); }
+  .tenet-row .label{ font-weight:700; font-size:14px; }
+  .tenet-row .desc{ color:var(--text-dim); font-size:14px; line-height:1.6; }
+  @media (max-width:600px){
+    .tenet-row{ grid-template-columns:1fr; gap:4px; }
+  }
+
+  /* figures */
+  figure{ margin:32px 0; }
+  .fig-frame{
+    position:relative; background:var(--panel); border:1px solid var(--panel-border); padding:28px 20px;
+  }
+  .fig-frame .corner{ position:absolute; width:9px; height:9px; }
+  .fig-frame .corner.tl{ top:-1px; left:-1px; border-top:1px solid var(--cyan); border-left:1px solid var(--cyan); }
+  .fig-frame .corner.tr{ top:-1px; right:-1px; border-top:1px solid var(--cyan); border-right:1px solid var(--cyan); }
+  .fig-frame .corner.bl{ bottom:-1px; left:-1px; border-bottom:1px solid var(--cyan); border-left:1px solid var(--cyan); }
+  .fig-frame .corner.br{ bottom:-1px; right:-1px; border-bottom:1px solid var(--cyan); border-right:1px solid var(--cyan); }
+  figcaption{
+    font-family:var(--mono); font-size:12px; color:var(--text-dim); margin-top:10px;
+  }
+  figcaption b{ color:var(--cyan); }
+
+  .attack-row{ display:flex; flex-direction:column; align-items:center; gap:6px; margin-bottom:22px; }
+  .attack-label{ font-family:var(--mono); font-size:10.5px; color:var(--text-dim); letter-spacing:0.04em; }
+
+  .fig01-cols{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .fig01-col{ text-align:center; }
+  .fig01-col .roman{ font-family:var(--mono); color:var(--text); font-size:13px; margin-bottom:6px; }
+  .fig01-col .label{ font-family:var(--mono); font-weight:700; color:var(--cyan); font-size:11px; margin-top:8px; }
+  @media (max-width:600px){
+    .fig01-cols{ grid-template-columns:1fr; }
+  }
+
+  .fig0234-cols{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+  .fig0234-cols.two{ grid-template-columns:1fr 1fr; }
+  @media (max-width:600px){ .fig0234-cols{ grid-template-columns:1fr; } }
+  .diagram-label{ text-align:center; font-family:var(--mono); font-size:11px; color:var(--text-dim); margin-top:8px; }
+  .diagram-label b{ color:var(--cyan); }
+
+  /* footer */
+  footer{
+    margin-top:70px; padding:26px 0 48px; border-top:1px solid var(--cyan-dim);
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+  }
+  footer .brand{ font-family:var(--mono); font-size:11px; color:var(--text-dim); letter-spacing:0.03em; }
+  footer a{ font-family:var(--mono); font-size:11px; color:var(--cyan); text-decoration:none; }
+  footer a:hover{ text-decoration:underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="top-row">
+      <a class="wordmark" href="../index.html">S K T R  D E V E L O P M E N T</a>
+      <div class="doc-tag">DOC. SKTR-TR-001 / REV C</div>
+    </div>
+    <div class="rule"></div>
+    <a class="back-link" href="../index.html">&larr; back to SKTR Development</a>
+  </header>
+
+  <div class="titleblock">
+    <div class="kicker">&gt; TECHNICAL REPORT // DEFENSIVE MECHANICS</div>
+    <h1>The Backward Shuffle for Gap Control</h1>
+    <div class="sub">&gt; why defensemen should shuffle, not crossover, when gapping up</div>
+    <div class="meta">SKTR DEVELOPMENT REPORT &nbsp;&#47;&#47;&nbsp; <a href="../reports/backward-shuffle-gap-control-report.pdf">PDF VERSION &rarr;</a></div>
+  </div>
+
+  <div class="panel">
+    <div class="tag">[ THE SHORT VERSION ]</div>
+    <p>
+      Backward crossovers get taught as the default retreat mechanic for defensemen. They are a real
+      tool with real uses. But gap control is not one of them. Crossovers commit the defenseman to
+      skating on an arc while the attack comes at a diagonal, and in certain cases that makes them
+      actively inefficient. The backward shuffle keeps the feet free, matches the diagonal, and
+      converts effort into movement more directly. It deserves to be the default gap-control
+      mechanic, and skating coaches rarely talk about it that way.
+    </p>
+  </div>
+
+  <article>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">01</div>
+        <div class="section-title">What the crossover is actually for</div>
+        <div class="section-rule"></div>
+      </div>
+      <p>
+        Credit where it is due. The backward crossover is a fun mechanic with legitimate jobs:
+        generating speed in a circular arc, and opening up space to receive a pass or make a play.
+        When a defenseman needs to build speed on a curve or create a passing angle, crossovers are
+        the right call.
+      </p>
+      <p>The argument here is not against the crossover. It is against assigning it a job it was never built for.</p>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">02</div>
+        <div class="section-title">The geometry problem</div>
+        <div class="section-rule"></div>
+      </div>
+      <p>
+        Normal defensive skating mechanics are taught as C-cuts or crossovers, and both have the
+        skater skating through an arc. The attacking forward is not attacking on an arc. As the
+        forward jumps left and right with the cross-under, the cross-under emphasizes the outside
+        edge, the speed comes off that drive, and the path is a diagonal, with space manufactured
+        laterally on every rep.
+      </p>
+      <p>That forces two demands on the defenseman:</p>
+      <ol class="numbered">
+        <li><b>[1] MATCH THE DIAGONAL.</b> The defenseman has to adapt their skating profile to match the forward's diagonal speed. An arc-locked mechanic points the body along a curve the play is not following.</li>
+        <li><b>[2] MATCH THE FORCE.</b> The defenseman's footwork must match, or be slightly greater than, the force the attacking forward is producing with each cross-under, and it must be quick enough to adapt to the space the forward keeps creating.</li>
+      </ol>
+      <p>Mid-crossover, one foot is committed across the body. That is exactly the moment a good forward changes the picture.</p>
+
+      <figure>
+        <div class="fig-frame">
+          <span class="corner tl"></span><span class="corner tr"></span>
+          <span class="corner bl"></span><span class="corner br"></span>
+
+          <div class="attack-row">
+            <svg width="140" height="34" viewBox="0 0 140 34">
+              <path d="M5,6 L35,28 L65,6 L95,28 L125,6" fill="none" stroke="#DCE7EF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M118,3 L128,6 L121,14" fill="none" stroke="#DCE7EF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="attack-label">FORWARD &mdash; DIAGONAL CROSS-UNDER ATTACK</div>
+          </div>
+
+          <div class="fig01-cols">
+            <div class="fig01-col">
+              <div class="roman">I</div>
+              <svg width="100%" height="120" viewBox="0 0 120 120">
+                <path d="M45,8 C65,25 25,45 45,62 C65,79 25,99 45,116" fill="none" stroke="#2FE0FF" stroke-width="3" stroke-linecap="round"/>
+                <path d="M75,8 C95,25 55,45 75,62 C95,79 55,99 75,116" fill="none" stroke="#2FE0FF" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+              <div class="label">C-CUTS + WEIGHT TRANSFER</div>
+            </div>
+            <div class="fig01-col">
+              <div class="roman">II</div>
+              <svg width="100%" height="120" viewBox="0 0 120 120">
+                <path d="M40,8 L80,38 L40,68 L80,98 L60,116" fill="none" stroke="#2FE0FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M80,8 L40,38 L80,68 L40,98 L60,116" fill="none" stroke="#2FE0FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+                <circle cx="60" cy="38" r="3.5" fill="#2FE0FF"/>
+                <circle cx="60" cy="68" r="3.5" fill="#2FE0FF"/>
+                <circle cx="60" cy="98" r="3.5" fill="#2FE0FF"/>
+              </svg>
+              <div class="label">BACKWARD CROSSOVER</div>
+            </div>
+            <div class="fig01-col">
+              <div class="roman">III</div>
+              <svg width="100%" height="120" viewBox="0 0 120 120">
+                <path d="M30,10 L75,35 L38,60 L83,85 L46,110" fill="none" stroke="#2FE0FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M40,102 L46,110 L36,114" fill="none" stroke="#2FE0FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div class="label">LATERAL SHUFFLE</div>
+            </div>
+          </div>
+        </div>
+        <figcaption><b>FIG. 01</b> &#47;&#47; three defensive responses to the same diagonal cross-under attack.</figcaption>
+      </figure>
+    </section>
+
+    <div class="panel">
+      <div class="tag">[ FIELD NOTE ]</div>
+      <p>
+        I learned this the honest way. A D3 player, R.L., attacked me on that diagonal while I
+        retreated on crossovers, right, left, right, left. My feet were mid-crossover when he
+        shifted, and I tripped over them. He did not beat my read. He beat my mechanic.
+      </p>
+    </div>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">03</div>
+        <div class="section-title">The case for the backward shuffle</div>
+        <div class="section-rule"></div>
+      </div>
+      <ul class="numbered">
+        <li><b>MOBILITY THROUGH THE Y ANGLE.</b> A skater who takes advantage of the Y angle in the backward shuffle is simply more mobile on the ice. The feet stay under the body and available instead of committed mid-crossover, so the footwork can react at whatever tempo the forward's cross-unders set.</li>
+        <li><b>MORE EFFICIENT ENERGY TRANSFER.</b> Mechanically, the shuffle converts effort into movement more directly. There is less time with the skate carving into the ice, and more of the energy converts into immediate kinetic energy through the mechanical advantage the Y angle produces. The crossover spends part of every stride carving an arc the defenseman does not actually want to be on.</li>
+        <li><b>MIRRORED POWER SOURCE.</b> The forward's cross-under power comes off the outside edge. The shuffle has the defenseman generating their primary power from the outside edge of the inside leg: the same engine. Matched power source, matched diagonal, better gap control.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">04</div>
+        <div class="section-title">The Y angle, defined</div>
+        <div class="section-rule"></div>
+      </div>
+      <p>
+        The Y angle is the obtuse angle created by the shape of the skate blade on the ice. A deeper
+        Y angle is better: a higher obtuse angle means the blade leans further over, and the
+        mechanical leverage grows. Steel height feeds it &mdash; blades that add height under the
+        boot, such as Step Steel, influence a higher Y angle for more mechanical leverage.
+      </p>
+      <p>
+        Both blades angle the same way in a lateral shuffle. Shuffling right, the skater is on the
+        inside edge of the left foot and the outside edge of the right foot. Shuffling left, it
+        mirrors: the inside edge of the right foot and the outside edge of the left foot. The
+        outside leg always initiates the movement, and it is finished by the inside leg, the one on
+        the outside edge. That initiation is not just a trigger: the outside leg can perform a
+        partial C-cut to steer the direction of the movement the inside leg's outside-edge drive is
+        generating. As a guiding principle, the drive splits roughly 10 percent outside leg, 90
+        percent inside leg &mdash; the number is not a measurement, it marks which leg is the
+        strongest in that moment.
+      </p>
+
+      <figure>
+        <div class="fig-frame">
+          <span class="corner tl"></span><span class="corner tr"></span>
+          <span class="corner bl"></span><span class="corner br"></span>
+          <svg width="100%" height="140" viewBox="0 0 460 140" style="max-width:460px;display:block;margin:0 auto;">
+            <line x1="20" y1="110" x2="200" y2="110" stroke="#7C8FA0" stroke-width="1.5"/>
+            <line x1="20" y1="110" x2="150" y2="30" stroke="#2FE0FF" stroke-width="2.5"/>
+            <path d="M60,110 A40,40 0 0 0 44,79" fill="none" stroke="#7C8FA0" stroke-width="1"/>
+            <text x="66" y="95" fill="#2FE0FF" font-family="Liberation Mono,monospace" font-size="12">Y</text>
+            <text x="20" y="130" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="10.5">ICE</text>
+
+            <line x1="260" y1="110" x2="440" y2="110" stroke="#7C8FA0" stroke-width="1.5"/>
+            <line x1="260" y1="110" x2="420" y2="55" stroke="#2FE0FF" stroke-width="2.5"/>
+            <path d="M300,110 A40,40 0 0 0 280,72" fill="none" stroke="#7C8FA0" stroke-width="1"/>
+            <text x="298" y="90" fill="#2FE0FF" font-family="Liberation Mono,monospace" font-size="12">Y</text>
+            <text x="260" y="130" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="10.5">ICE</text>
+          </svg>
+          <div class="fig0234-cols two">
+            <div class="diagram-label"><b>LOWER Y ANGLE</b><br>(shallower obtuse)</div>
+            <div class="diagram-label"><b>HIGHER Y ANGLE</b><br>(deeper obtuse &#47; more leverage)</div>
+          </div>
+        </div>
+        <figcaption><b>FIG. 02</b> &#47;&#47; the Y angle: obtuse angle of blade to ice.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="fig-frame">
+          <span class="corner tl"></span><span class="corner tr"></span>
+          <span class="corner bl"></span><span class="corner br"></span>
+          <div class="fig0234-cols">
+
+            <div>
+              <svg width="100%" height="230" viewBox="0 0 260 230">
+                <text x="14" y="18" fill="#2FE0FF" font-family="Liberation Mono,monospace" font-size="12">Y</text>
+                <text x="65" y="42" text-anchor="middle" fill="#DCE7EF" font-family="Liberation Mono,monospace" font-size="10">L / INSIDE</text>
+                <text x="195" y="42" text-anchor="middle" fill="#DCE7EF" font-family="Liberation Mono,monospace" font-size="10">R / OUTSIDE</text>
+                <ellipse cx="65" cy="90" rx="22" ry="38" fill="none" stroke="#2FE0FF" stroke-width="2"/>
+                <ellipse cx="195" cy="90" rx="22" ry="38" fill="none" stroke="#2FE0FF" stroke-width="2"/>
+                <text x="65" y="150" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="10">~10% DRIVE</text>
+                <text x="195" y="150" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="10">~90% DRIVE</text>
+                <text x="65" y="168" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="9.5">[1] INITIATES</text>
+                <text x="195" y="168" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="9.5">[2] FINISHES</text>
+                <path d="M100,205 L155,205" stroke="#2FE0FF" stroke-width="2" marker-end="url(#arrowR)"/>
+                <text x="128" y="225" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="9.5">TRAVEL</text>
+                <defs><marker id="arrowR" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#2FE0FF"/></marker></defs>
+              </svg>
+              <div class="diagram-label"><b>FIG. 03</b> &#47;&#47; lateral shuffle right</div>
+            </div>
+
+            <div>
+              <svg width="100%" height="230" viewBox="0 0 260 230">
+                <text x="14" y="18" fill="#2FE0FF" font-family="Liberation Mono,monospace" font-size="12">Y</text>
+                <text x="65" y="42" text-anchor="middle" fill="#DCE7EF" font-family="Liberation Mono,monospace" font-size="10">L / OUTSIDE</text>
+                <text x="195" y="42" text-anchor="middle" fill="#DCE7EF" font-family="Liberation Mono,monospace" font-size="10">R / INSIDE</text>
+                <ellipse cx="65" cy="90" rx="22" ry="38" fill="none" stroke="#2FE0FF" stroke-width="2"/>
+                <ellipse cx="195" cy="90" rx="22" ry="38" fill="none" stroke="#2FE0FF" stroke-width="2"/>
+                <text x="65" y="150" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="10">~90% DRIVE</text>
+                <text x="195" y="150" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="10">~10% DRIVE</text>
+                <text x="65" y="168" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="9.5">[2] FINISHES</text>
+                <text x="195" y="168" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="9.5">[1] INITIATES</text>
+                <path d="M160,205 L105,205" stroke="#2FE0FF" stroke-width="2" marker-end="url(#arrowL)"/>
+                <text x="128" y="225" text-anchor="middle" fill="#7C8FA0" font-family="Liberation Mono,monospace" font-size="9.5">TRAVEL</text>
+                <defs><marker id="arrowL" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M8,0 L0,4 L8,8 Z" fill="#2FE0FF"/></marker></defs>
+              </svg>
+              <div class="diagram-label"><b>FIG. 04</b> &#47;&#47; lateral shuffle left</div>
+            </div>
+
+          </div>
+        </div>
+        <figcaption>Edge assignment mirrors by direction &mdash; the outside leg always initiates and can partial-C-cut to steer; the inside leg finishes and carries the ~90% drive.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">05</div>
+        <div class="section-title">The SKTR read</div>
+        <div class="section-rule"></div>
+      </div>
+      <p>
+        SKTR (Simple Kinesthetic Transitional Requirements) breaks any skating movement into five
+        components, always in this order: posture, spacing, edges, timing, and weight transfer. Run
+        gap control through that lens and the shuffle wins on every component that decides the play:
+      </p>
+      <div class="tenet-list">
+        <div class="tenet-row"><div class="label">POSTURE</div><div class="desc">The shuffle lets the defenseman keep shoulders square to the attacker. A crossover turns them with the arc.</div></div>
+        <div class="tenet-row"><div class="label">SPACING</div><div class="desc">Gap control is spacing management against a moving attacker. That is the whole job.</div></div>
+        <div class="tenet-row"><div class="label">EDGES</div><div class="desc">The efficiency argument is an edges argument. Carving time is energy spent bending the path instead of moving the body.</div></div>
+        <div class="tenet-row"><div class="label">TIMING</div><div class="desc">Defensive footwork tempo has to match or slightly exceed the rhythm of the forward's cross-unders. The shuffle keeps the feet free to do that. The crossover does not. Within the shuffle itself, the outside leg initiates, and can partial-C-cut to steer, before the inside leg finishes.</div></div>
+        <div class="tenet-row"><div class="label">WEIGHT TRANSFER</div><div class="desc">The Y angle is a weight-transfer position. Its mechanical advantage comes from letting the hips drive lateral pushes without the feet ever crossing.</div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">06</div>
+        <div class="section-title">What to watch for</div>
+        <div class="section-rule"></div>
+      </div>
+      <ol class="numbered">
+        <li><b>[01]</b> A defenseman whose feet are crossing while the attacker comes at a diagonal is one lane change away from trouble. That is the tell.</li>
+        <li><b>[02]</b> Train shuffle tempo against a live partner: the defenseman mirrors an attacker's cross-unders, matching rhythm before matching speed.</li>
+        <li><b>[03]</b> Keep the crossover in the toolbox for its real jobs, arcs and space creation. Assign the shuffle the gap.</li>
+      </ol>
+    </section>
+
+    <div class="panel">
+      <div class="tag">[ ABOUT SKTR DEVELOPMENT ]</div>
+      <p>
+        SKTR stands for Simple Kinesthetic Transitional Requirements: the five physical components
+        of efficient skating. Any movement performed on the ice can be broken down into these five
+        tenets. This report is part of the overall SKTR development system, which is being
+        developed through the IIHF MNA Developer Program. I love watching defensemen figure out
+        what their feet can do when they stop fighting their own mechanic, and I would be glad to
+        help your players or your rink in any capacity that I can.
+      </p>
+    </div>
+
+  </article>
+
+  <footer>
+    <div class="brand">SKTR DEVELOPMENT &#47;&#47; SIMPLE KINESTHETIC TRANSITIONAL REQUIREMENTS</div>
+    <a href="mailto:losanvazquez@gmail.com">GET IN TOUCH &rarr;</a>
+  </footer>
+
+</div>
+</body>
+</html>
