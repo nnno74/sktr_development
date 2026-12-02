@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spacing &mdash; SKTR Development</title>
+<meta name="description" content="Spacing, tenet 02 of the five SKTR tenets: what it is, what to look for, and where it shows up in the SKTR reports.">
+<style>
+  :root{
+    --bg:#0D1319;
+    --grid-minor:#111924;
+    --grid-major:#161F2B;
+    --panel:#131C26;
+    --panel-border:#3A4A5A;
+    --cyan:#2FE0FF;
+    --cyan-dim:#1A7A94;
+    --text:#DCE7EF;
+    --text-dim:#7C8FA0;
+    --mono: 'Liberation Mono','SFMono-Regular',Consolas,Menlo,monospace;
+    --sans: 'Liberation Sans','Helvetica Neue',Arial,sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:var(--sans);
+    overflow-x:hidden;
+  }
+  body{
+    background-image:
+      repeating-linear-gradient(0deg, var(--grid-minor) 0 1px, transparent 1px 18px),
+      repeating-linear-gradient(90deg, var(--grid-minor) 0 1px, transparent 1px 18px),
+      repeating-linear-gradient(0deg, var(--grid-major) 0 1px, transparent 1px 90px),
+      repeating-linear-gradient(90deg, var(--grid-major) 0 1px, transparent 1px 90px);
+  }
+  .wrap{ max-width:760px; margin:0 auto; padding:0 24px; }
+
+  /* header, shared with home page */
+  header.top{ padding-top:40px; }
+  .wordmark{
+    font-family:var(--mono); font-weight:700; letter-spacing:0.45em;
+    color:var(--cyan); font-size:clamp(11px, 4.2vw, 20px); text-transform:uppercase;
+    white-space:nowrap; text-decoration:none; display:inline-block;
+  }
+  .doc-tag{
+    font-family:var(--mono); font-size:11px; color:var(--text-dim); letter-spacing:0.05em;
+    text-align:right; white-space:nowrap;
+  }
+  .top-row{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  .rule{ margin-top:10px; height:1px; background:var(--cyan-dim); position:relative; }
+  .rule::after{
+    content:""; position:absolute; top:-3px; left:0; right:0; height:7px;
+    background-image:repeating-linear-gradient(to right, var(--cyan-dim) 0 1px, transparent 1px 40px);
+    background-position:top; opacity:0.9;
+  }
+  .back-link{
+    font-family:var(--mono); font-size:11.5px; color:var(--text-dim); text-decoration:none; margin-top:10px; display:inline-block;
+  }
+  .back-link:hover{ color:var(--cyan); }
+  @media (max-width:480px){ .wordmark{ letter-spacing:0.12em; font-size:15px; } }
+  @media (max-width:360px){ .wordmark{ letter-spacing:0.08em; font-size:13px; } }
+
+  /* title block */
+  .titleblock{ padding:44px 0 8px; }
+  .kicker{ font-family:var(--mono); color:var(--cyan); font-size:12px; letter-spacing:0.08em; }
+  h1{ font-size:34px; line-height:1.18; margin:12px 0 0; }
+  .sub{ font-family:var(--mono); color:var(--cyan); font-size:13.5px; margin:14px 0 0; }
+  .meta{ font-family:var(--mono); font-size:11px; color:var(--text-dim); margin-top:18px; }
+  .meta a{ color:var(--cyan-dim); text-decoration:none; }
+  .meta a:hover{ color:var(--cyan); }
+  @media (max-width:600px){ h1{ font-size:26px; } }
+
+  /* panels: short version, field note, about */
+  .panel{
+    background:var(--panel); border:1px solid var(--panel-border); border-left:2px solid var(--cyan);
+    padding:20px 22px; margin-top:30px;
+  }
+  .panel .tag{ font-family:var(--mono); color:var(--cyan); font-size:11.5px; letter-spacing:0.05em; }
+  .panel p{ margin:12px 0 0; font-size:15px; line-height:1.7; }
+  .panel p:first-of-type{ margin-top:12px; }
+
+  /* body copy */
+  article{ font-size:15.5px; line-height:1.75; }
+  article p{ margin:16px 0; }
+  article .dim{ color:var(--text-dim); }
+  .section{ margin-top:56px; }
+  .section-head{ display:flex; align-items:baseline; gap:14px; }
+  .section-num{ font-family:var(--mono); color:var(--cyan-dim); font-size:13px; }
+  .section-title{
+    font-family:var(--sans); font-weight:700; text-transform:uppercase;
+    letter-spacing:0.05em; font-size:15px;
+  }
+  .section-rule{ flex:1; height:1px; background:var(--panel-border); }
+
+  ol.numbered, ul.numbered{ list-style:none; margin:18px 0; padding:0; }
+  ol.numbered li, ul.numbered li{ margin:14px 0; padding-left:0; }
+  ol.numbered b, ul.numbered b{ color:var(--cyan); font-family:var(--mono); font-weight:700; }
+
+  .tenet-list{ margin-top:20px; }
+  .tenet-row{
+    display:grid; grid-template-columns:150px 1fr; gap:16px; padding:12px 0;
+    border-top:1px solid var(--panel-border);
+  }
+  .tenet-row:last-child{ border-bottom:1px solid var(--panel-border); }
+  .tenet-row .label{ font-weight:700; font-size:14px; }
+  .tenet-row .desc{ color:var(--text-dim); font-size:14px; line-height:1.6; }
+  @media (max-width:600px){
+    .tenet-row{ grid-template-columns:1fr; gap:4px; }
+  }
+
+  /* figures */
+  figure{ margin:32px 0; }
+  .fig-frame{
+    position:relative; background:var(--panel); border:1px solid var(--panel-border); padding:28px 20px;
+  }
+  .fig-frame .corner{ position:absolute; width:9px; height:9px; }
+  .fig-frame .corner.tl{ top:-1px; left:-1px; border-top:1px solid var(--cyan); border-left:1px solid var(--cyan); }
+  .fig-frame .corner.tr{ top:-1px; right:-1px; border-top:1px solid var(--cyan); border-right:1px solid var(--cyan); }
+  .fig-frame .corner.bl{ bottom:-1px; left:-1px; border-bottom:1px solid var(--cyan); border-left:1px solid var(--cyan); }
+  .fig-frame .corner.br{ bottom:-1px; right:-1px; border-bottom:1px solid var(--cyan); border-right:1px solid var(--cyan); }
+  figcaption{
+    font-family:var(--mono); font-size:12px; color:var(--text-dim); margin-top:10px;
+  }
+  figcaption b{ color:var(--cyan); }
+  .fig-note{ font-family:var(--mono); font-size:12px; color:var(--text-dim); margin-top:-12px; }
+  .fig-note b{ color:var(--cyan); }
+  img.fig-exact{ display:block; width:100%; height:auto; }
+
+  .fig-svg svg{ display:block; max-width:100%; height:auto; }
+
+  /* data table */
+  .tbl-wrap{ overflow-x:auto; margin:20px 0; }
+  table.data{ border-collapse:collapse; width:100%; font-family:var(--mono); font-size:12.5px; }
+  table.data th{ color:var(--cyan); text-align:left; font-weight:700; padding:8px 10px; border-bottom:1px solid var(--cyan-dim); white-space:nowrap; }
+  table.data td{ padding:8px 10px; border-bottom:1px solid var(--panel-border); color:var(--text); white-space:nowrap; }
+  table.data tr.hl td{ color:var(--cyan); }
+  .formula{ font-family:var(--mono); color:var(--cyan); font-size:14px; background:var(--panel); border:1px solid var(--panel-border); padding:12px 16px; display:inline-block; }
+  h4{ font-family:var(--mono); color:var(--cyan); font-size:12.5px; letter-spacing:0.05em; text-transform:uppercase; margin:28px 0 0; }
+  h4 + p{ margin-top:8px; }
+  .more-link{ font-family:var(--mono); font-size:12.5px; color:var(--cyan); text-decoration:none; border-bottom:1px solid var(--cyan-dim); padding-bottom:2px; }
+  .more-link:hover{ border-bottom-color:var(--cyan); }
+
+  /* footer */
+  footer{
+    margin-top:70px; padding:26px 0 48px; border-top:1px solid var(--cyan-dim);
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+  }
+  footer .brand{ font-family:var(--mono); font-size:11px; color:var(--text-dim); letter-spacing:0.03em; }
+  footer a{ font-family:var(--mono); font-size:11px; color:var(--cyan); text-decoration:none; }
+  footer a:hover{ text-decoration:underline; }
+
+  .tenet-nav{ display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:40px; font-family:var(--mono); font-size:12px; }
+  .tenet-nav a{ color:var(--cyan); text-decoration:none; border-bottom:1px solid var(--cyan-dim); padding-bottom:2px; }
+  .tenet-nav a:hover{ border-bottom-color:var(--cyan); }
+  .letter{ font-family:var(--mono); color:var(--text-dim); font-size:12.5px; margin-top:12px; }
+  .letter b{ color:var(--cyan); }
+  .dl{ margin-top:18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="top-row">
+      <a class="wordmark" href="../index.html">S K T R  D E V E L O P M E N T</a>
+      <div class="doc-tag">SKTR TENET 02 / 05</div>
+    </div>
+    <div class="rule"></div>
+    <a class="back-link" href="../index.html">&larr; back to SKTR Development</a>
+  </header>
+
+  <div class="titleblock">
+    <div class="kicker">&gt; THE FIVE TENETS // 02</div>
+    <h1>Spacing</h1>
+    <div class="letter">Penguins <b>Slide</b> Easily Through Water.</div>
+  </div>
+
+  <div class="panel">
+    <div class="tag">[ DEFINITION ]</div>
+    <p>Spacing is your footwork relative to the environment, whether that is other skaters or obstacles. Where a skater is on the ice in relation to others and the boards affects their ability to engage the proper footwork needed to perform a movement.</p>
+  </div>
+
+  <article>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">01</div>
+        <div class="section-title">Diagram</div>
+        <div class="section-rule"></div>
+      </div>
+      <figure>
+        <div class="fig-frame fig-svg">
+          <span class="corner tl"></span><span class="corner tr"></span>
+          <span class="corner bl"></span><span class="corner br"></span>
+    <svg viewBox="0 0 640 290" width="100%" role="img" aria-label="Spacing, top view: a skater's footwork space relative to the boards, another skater moving in, and an obstacle on the ice.">
+      <g font-family="'Liberation Mono',Consolas,Menlo,monospace">
+        <line x1="30" y1="40" x2="610" y2="40" stroke="#DCE7EF" stroke-width="3" stroke-linecap="round"/>
+        <text x="30" y="30" font-size="13" fill="#7C8FA0" text-anchor="start">BOARDS</text>
+        <circle cx="300" cy="170" r="70" fill="none" stroke="#2FE0FF" stroke-width="1.5" stroke-dasharray="5 5"/>
+        <circle cx="300" cy="170" r="12" fill="#2FE0FF"/>
+        <text x="300" y="262" font-size="14" fill="#2FE0FF" text-anchor="middle">YOUR FOOTWORK SPACE</text>
+        <circle cx="500" cy="200" r="12" fill="none" stroke="#DCE7EF" stroke-width="2.5"/>
+        <line x1="490" y1="194" x2="430" y2="160" stroke="#DCE7EF" stroke-width="2" stroke-linecap="round"/>
+        <path d="M441.0,160.7 L430,160 L436.3,169.0" fill="none" stroke="#DCE7EF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="500" y="236" font-size="14" fill="#DCE7EF" text-anchor="middle">OTHER SKATER</text>
+        <path d="M120,200 L134,226 L106,226 Z" fill="none" stroke="#DCE7EF" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="120" y="252" font-size="14" fill="#DCE7EF" text-anchor="middle">OBSTACLE</text>
+        <line x1="300" y1="158" x2="300" y2="46" stroke="#1A7A94" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round"/>
+        <text x="290" y="92" font-size="13" fill="#7C8FA0" text-anchor="end">SPACE TO THE BOARDS</text>
+        <line x1="288" y1="172" x2="140" y2="210" stroke="#1A7A94" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round"/>
+        <line x1="314" y1="176" x2="486" y2="198" stroke="#1A7A94" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round"/>
+        <text x="400" y="176" font-size="13" fill="#7C8FA0" text-anchor="middle">GAP</text>
+      </g>
+    </svg>
+        </div>
+        <figcaption><b>FIG. 01</b> // Your footwork space relative to the boards, another skater and an obstacle. Top view.</figcaption>
+      </figure>
+    </section>
+
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">02</div>
+        <div class="section-title">What to look for</div>
+        <div class="section-rule"></div>
+      </div>
+      <div class="tenet-list">
+        <div class="tenet-row"><div class="label">ROOM TO MOVE</div><div class="desc">Is there enough space to engage the footwork the movement needs?</div></div>
+        <div class="tenet-row"><div class="label">READING THE ENVIRONMENT</div><div class="desc">Is the skater adjusting their footwork to other skaters, cones, nets and the boards, or skating as if the ice were empty?</div></div>
+        <div class="tenet-row"><div class="label">THE GAP</div><div class="desc">Against a moving opponent, spacing is the gap. Gap control is spacing management against a moving attacker.</div></div>
+      </div>
+    </section>
+
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">03</div>
+        <div class="section-title">In the reports</div>
+        <div class="section-rule"></div>
+      </div>
+      <ul class="numbered">
+        <li><b>&gt;</b> <a class="more-link" href="../reports/backward-shuffle-gap-control.html">SKTR-TR-001, The Backward Shuffle for Gap Control</a>: gap control as spacing management against a diagonal attack.</li>
+      </ul>
+    </section>
+
+    <p class="dl"><a class="more-link" href="../downloads/sktr-five-tenets.pdf">DOWNLOAD ALL FIVE TENETS (PDF) &rarr;</a></p>
+    <div class="tenet-nav">
+      <span><a href="posture.html">&larr; 01 POSTURE</a></span>
+      <span><a href="edges.html">03 EDGES &rarr;</a></span>
+    </div>
+
+    <div class="panel">
+      <div class="tag">[ AI DISCLOSURE ]</div>
+      <p>SKTR Development is a one-man team, and AI helped me with some tasks. I have a deep background in movement, physics, and math, and I would love to strengthen this work with other like minds.</p>
+    </div>
+  </article>
+
+  <footer>
+    <div class="brand">SKTR DEVELOPMENT &#47;&#47; SIMPLE KINESTHETIC TRANSITIONAL REQUIREMENTS</div>
+    <a href="mailto:losanvazquez@gmail.com">GET IN TOUCH &rarr;</a>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timing &mdash; SKTR Development</title>
+<meta name="description" content="Timing, tenet 04 of the five SKTR tenets: what it is, what to look for, and where it shows up in the SKTR reports.">
+<style>
+  :root{
+    --bg:#0D1319;
+    --grid-minor:#111924;
+    --grid-major:#161F2B;
+    --panel:#131C26;
+    --panel-border:#3A4A5A;
+    --cyan:#2FE0FF;
+    --cyan-dim:#1A7A94;
+    --text:#DCE7EF;
+    --text-dim:#7C8FA0;
+    --mono: 'Liberation Mono','SFMono-Regular',Consolas,Menlo,monospace;
+    --sans: 'Liberation Sans','Helvetica Neue',Arial,sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:var(--sans);
+    overflow-x:hidden;
+  }
+  body{
+    background-image:
+      repeating-linear-gradient(0deg, var(--grid-minor) 0 1px, transparent 1px 18px),
+      repeating-linear-gradient(90deg, var(--grid-minor) 0 1px, transparent 1px 18px),
+      repeating-linear-gradient(0deg, var(--grid-major) 0 1px, transparent 1px 90px),
+      repeating-linear-gradient(90deg, var(--grid-major) 0 1px, transparent 1px 90px);
+  }
+  .wrap{ max-width:760px; margin:0 auto; padding:0 24px; }
+
+  /* header, shared with home page */
+  header.top{ padding-top:40px; }
+  .wordmark{
+    font-family:var(--mono); font-weight:700; letter-spacing:0.45em;
+    color:var(--cyan); font-size:clamp(11px, 4.2vw, 20px); text-transform:uppercase;
+    white-space:nowrap; text-decoration:none; display:inline-block;
+  }
+  .doc-tag{
+    font-family:var(--mono); font-size:11px; color:var(--text-dim); letter-spacing:0.05em;
+    text-align:right; white-space:nowrap;
+  }
+  .top-row{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  .rule{ margin-top:10px; height:1px; background:var(--cyan-dim); position:relative; }
+  .rule::after{
+    content:""; position:absolute; top:-3px; left:0; right:0; height:7px;
+    background-image:repeating-linear-gradient(to right, var(--cyan-dim) 0 1px, transparent 1px 40px);
+    background-position:top; opacity:0.9;
+  }
+  .back-link{
+    font-family:var(--mono); font-size:11.5px; color:var(--text-dim); text-decoration:none; margin-top:10px; display:inline-block;
+  }
+  .back-link:hover{ color:var(--cyan); }
+  @media (max-width:480px){ .wordmark{ letter-spacing:0.12em; font-size:15px; } }
+  @media (max-width:360px){ .wordmark{ letter-spacing:0.08em; font-size:13px; } }
+
+  /* title block */
+  .titleblock{ padding:44px 0 8px; }
+  .kicker{ font-family:var(--mono); color:var(--cyan); font-size:12px; letter-spacing:0.08em; }
+  h1{ font-size:34px; line-height:1.18; margin:12px 0 0; }
+  .sub{ font-family:var(--mono); color:var(--cyan); font-size:13.5px; margin:14px 0 0; }
+  .meta{ font-family:var(--mono); font-size:11px; color:var(--text-dim); margin-top:18px; }
+  .meta a{ color:var(--cyan-dim); text-decoration:none; }
+  .meta a:hover{ color:var(--cyan); }
+  @media (max-width:600px){ h1{ font-size:26px; } }
+
+  /* panels: short version, field note, about */
+  .panel{
+    background:var(--panel); border:1px solid var(--panel-border); border-left:2px solid var(--cyan);
+    padding:20px 22px; margin-top:30px;
+  }
+  .panel .tag{ font-family:var(--mono); color:var(--cyan); font-size:11.5px; letter-spacing:0.05em; }
+  .panel p{ margin:12px 0 0; font-size:15px; line-height:1.7; }
+  .panel p:first-of-type{ margin-top:12px; }
+
+  /* body copy */
+  article{ font-size:15.5px; line-height:1.75; }
+  article p{ margin:16px 0; }
+  article .dim{ color:var(--text-dim); }
+  .section{ margin-top:56px; }
+  .section-head{ display:flex; align-items:baseline; gap:14px; }
+  .section-num{ font-family:var(--mono); color:var(--cyan-dim); font-size:13px; }
+  .section-title{
+    font-family:var(--sans); font-weight:700; text-transform:uppercase;
+    letter-spacing:0.05em; font-size:15px;
+  }
+  .section-rule{ flex:1; height:1px; background:var(--panel-border); }
+
+  ol.numbered, ul.numbered{ list-style:none; margin:18px 0; padding:0; }
+  ol.numbered li, ul.numbered li{ margin:14px 0; padding-left:0; }
+  ol.numbered b, ul.numbered b{ color:var(--cyan); font-family:var(--mono); font-weight:700; }
+
+  .tenet-list{ margin-top:20px; }
+  .tenet-row{
+    display:grid; grid-template-columns:150px 1fr; gap:16px; padding:12px 0;
+    border-top:1px solid var(--panel-border);
+  }
+  .tenet-row:last-child{ border-bottom:1px solid var(--panel-border); }
+  .tenet-row .label{ font-weight:700; font-size:14px; }
+  .tenet-row .desc{ color:var(--text-dim); font-size:14px; line-height:1.6; }
+  @media (max-width:600px){
+    .tenet-row{ grid-template-columns:1fr; gap:4px; }
+  }
+
+  /* figures */
+  figure{ margin:32px 0; }
+  .fig-frame{
+    position:relative; background:var(--panel); border:1px solid var(--panel-border); padding:28px 20px;
+  }
+  .fig-frame .corner{ position:absolute; width:9px; height:9px; }
+  .fig-frame .corner.tl{ top:-1px; left:-1px; border-top:1px solid var(--cyan); border-left:1px solid var(--cyan); }
+  .fig-frame .corner.tr{ top:-1px; right:-1px; border-top:1px solid var(--cyan); border-right:1px solid var(--cyan); }
+  .fig-frame .corner.bl{ bottom:-1px; left:-1px; border-bottom:1px solid var(--cyan); border-left:1px solid var(--cyan); }
+  .fig-frame .corner.br{ bottom:-1px; right:-1px; border-bottom:1px solid var(--cyan); border-right:1px solid var(--cyan); }
+  figcaption{
+    font-family:var(--mono); font-size:12px; color:var(--text-dim); margin-top:10px;
+  }
+  figcaption b{ color:var(--cyan); }
+  .fig-note{ font-family:var(--mono); font-size:12px; color:var(--text-dim); margin-top:-12px; }
+  .fig-note b{ color:var(--cyan); }
+  img.fig-exact{ display:block; width:100%; height:auto; }
+
+  .fig-svg svg{ display:block; max-width:100%; height:auto; }
+
+  /* data table */
+  .tbl-wrap{ overflow-x:auto; margin:20px 0; }
+  table.data{ border-collapse:collapse; width:100%; font-family:var(--mono); font-size:12.5px; }
+  table.data th{ color:var(--cyan); text-align:left; font-weight:700; padding:8px 10px; border-bottom:1px solid var(--cyan-dim); white-space:nowrap; }
+  table.data td{ padding:8px 10px; border-bottom:1px solid var(--panel-border); color:var(--text); white-space:nowrap; }
+  table.data tr.hl td{ color:var(--cyan); }
+  .formula{ font-family:var(--mono); color:var(--cyan); font-size:14px; background:var(--panel); border:1px solid var(--panel-border); padding:12px 16px; display:inline-block; }
+  h4{ font-family:var(--mono); color:var(--cyan); font-size:12.5px; letter-spacing:0.05em; text-transform:uppercase; margin:28px 0 0; }
+  h4 + p{ margin-top:8px; }
+  .more-link{ font-family:var(--mono); font-size:12.5px; color:var(--cyan); text-decoration:none; border-bottom:1px solid var(--cyan-dim); padding-bottom:2px; }
+  .more-link:hover{ border-bottom-color:var(--cyan); }
+
+  /* footer */
+  footer{
+    margin-top:70px; padding:26px 0 48px; border-top:1px solid var(--cyan-dim);
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+  }
+  footer .brand{ font-family:var(--mono); font-size:11px; color:var(--text-dim); letter-spacing:0.03em; }
+  footer a{ font-family:var(--mono); font-size:11px; color:var(--cyan); text-decoration:none; }
+  footer a:hover{ text-decoration:underline; }
+
+  .tenet-nav{ display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:40px; font-family:var(--mono); font-size:12px; }
+  .tenet-nav a{ color:var(--cyan); text-decoration:none; border-bottom:1px solid var(--cyan-dim); padding-bottom:2px; }
+  .tenet-nav a:hover{ border-bottom-color:var(--cyan); }
+  .letter{ font-family:var(--mono); color:var(--text-dim); font-size:12.5px; margin-top:12px; }
+  .letter b{ color:var(--cyan); }
+  .dl{ margin-top:18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="top-row">
+      <a class="wordmark" href="../index.html">S K T R  D E V E L O P M E N T</a>
+      <div class="doc-tag">SKTR TENET 04 / 05</div>
+    </div>
+    <div class="rule"></div>
+    <a class="back-link" href="../index.html">&larr; back to SKTR Development</a>
+  </header>
+
+  <div class="titleblock">
+    <div class="kicker">&gt; THE FIVE TENETS // 04</div>
+    <h1>Timing</h1>
+    <div class="letter">Penguins Slide Easily <b>Through</b> Water.</div>
+  </div>
+
+  <div class="panel">
+    <div class="tag">[ DEFINITION ]</div>
+    <p>How the body coordinates its movements affects a skater's ability to perform the skill.</p>
+  </div>
+
+  <article>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">01</div>
+        <div class="section-title">Diagram</div>
+        <div class="section-rule"></div>
+      </div>
+      <figure>
+        <div class="fig-frame fig-svg">
+          <span class="corner tl"></span><span class="corner tr"></span>
+          <span class="corner bl"></span><span class="corner br"></span>
+    <svg viewBox="0 0 640 290" width="100%" role="img" aria-label="Timing: a stopwatch, standing for the sequence and tempo of movements.">
+      <g font-family="'Liberation Mono',Consolas,Menlo,monospace">
+        <rect x="306" y="38" width="28" height="16" rx="3" fill="none" stroke="#DCE7EF" stroke-width="2.5"/>
+        <line x1="320" y1="54" x2="320" y2="68" stroke="#DCE7EF" stroke-width="3" stroke-linecap="round"/>
+        <line x1="382" y1="74" x2="396" y2="60" stroke="#DCE7EF" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="320" cy="160" r="92" fill="#1A2633" stroke="#DCE7EF" stroke-width="3"/>
+        <line x1="320.0" y1="82.0" x2="320.0" y2="72.0" stroke="#2FE0FF" stroke-width="2" stroke-linecap="round"/>
+        <line x1="328.8849193777505" y1="75.46563889369678" x2="329.1985047675535" y2="72.48207320759195" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="337.67249371950953" y1="76.85745393762653" x2="338.29622879196285" y2="73.92301113542511" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="346.26644452187054" y1="79.16019611491195" x2="347.1934955049954" y2="76.3070265660265" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="354.572614661443" y1="82.34863610037893" x2="355.7928245906704" y2="79.60799972745113" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="359.0" y1="92.45001850481378" x2="364.0" y2="83.7897644669694" stroke="#7C8FA0" stroke-width="2" stroke-linecap="round"/>
+        <line x1="369.96174644486024" y1="91.23355547812946" x2="371.7251022017376" y2="88.80650449500462" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="376.87610154050293" y1="96.83268983442149" x2="378.8834933595795" y2="94.60325535798931" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="383.1673101655785" y1="103.12389845949704" x2="385.3967446420107" y2="101.11650664042048" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="388.76644452187054" y1="110.03825355513979" x2="391.1934955049954" y2="108.27489779826237" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="387.5499814951862" y1="121.0" x2="396.21023553303064" y2="116.0" stroke="#7C8FA0" stroke-width="2" stroke-linecap="round"/>
+        <line x1="397.65136389962106" y1="125.42738533855697" x2="400.3920002725489" y2="124.20717540932958" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="400.83980388508803" y1="133.73355547812946" x2="403.6929734339735" y2="132.80650449500462" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="403.14254606237347" y1="142.32750628049047" x2="406.0769888645749" y2="141.70377120803718" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="404.5343611063032" y1="151.11508062224945" x2="407.51792679240805" y2="150.80149523244648" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="398.0" y1="160.0" x2="408.0" y2="160.0" stroke="#2FE0FF" stroke-width="2" stroke-linecap="round"/>
+        <line x1="404.5343611063032" y1="168.88491937775055" x2="407.51792679240805" y2="169.19850476755352" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="403.14254606237347" y1="177.67249371950953" x2="406.0769888645749" y2="178.29622879196282" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="400.83980388508803" y1="186.26644452187054" x2="403.6929734339735" y2="187.19349550499538" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="397.65136389962106" y1="194.57261466144303" x2="400.3920002725489" y2="195.79282459067042" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="387.5499814951862" y1="199.0" x2="396.21023553303064" y2="204.0" stroke="#7C8FA0" stroke-width="2" stroke-linecap="round"/>
+        <line x1="388.76644452187054" y1="209.9617464448602" x2="391.1934955049954" y2="211.72510220173763" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="383.1673101655785" y1="216.87610154050296" x2="385.3967446420107" y2="218.88349335957952" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="376.87610154050293" y1="223.1673101655785" x2="378.8834933595795" y2="225.39674464201067" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="369.96174644486024" y1="228.76644452187054" x2="371.7251022017376" y2="231.19349550499538" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="359.0" y1="227.54998149518622" x2="364.0" y2="236.21023553303058" stroke="#7C8FA0" stroke-width="2" stroke-linecap="round"/>
+        <line x1="354.572614661443" y1="237.65136389962106" x2="355.7928245906704" y2="240.39200027254887" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="346.26644452187054" y1="240.83980388508803" x2="347.1934955049954" y2="243.69297343397352" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="337.67249371950953" y1="243.14254606237347" x2="338.29622879196285" y2="246.0769888645749" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="328.8849193777505" y1="244.5343611063032" x2="329.1985047675535" y2="247.51792679240805" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="320.0" y1="238.0" x2="320.0" y2="248.0" stroke="#2FE0FF" stroke-width="2" stroke-linecap="round"/>
+        <line x1="311.1150806222494" y1="244.5343611063032" x2="310.8014952324465" y2="247.51792679240805" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="302.32750628049047" y1="243.14254606237347" x2="301.70377120803715" y2="246.0769888645749" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="293.73355547812946" y1="240.83980388508806" x2="292.8065044950046" y2="243.69297343397352" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="285.427385338557" y1="237.65136389962106" x2="284.2071754093296" y2="240.39200027254887" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="281.0" y1="227.54998149518622" x2="276.0" y2="236.2102355330306" stroke="#7C8FA0" stroke-width="2" stroke-linecap="round"/>
+        <line x1="270.0382535551398" y1="228.76644452187054" x2="268.2748977982624" y2="231.19349550499538" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="263.12389845949707" y1="223.1673101655785" x2="261.1165066404205" y2="225.39674464201067" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="256.8326898344215" y1="216.87610154050296" x2="254.60325535798933" y2="218.88349335957952" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="251.23355547812946" y1="209.96174644486024" x2="248.80650449500462" y2="211.72510220173766" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="252.45001850481378" y1="199.0" x2="243.7897644669694" y2="204.0" stroke="#7C8FA0" stroke-width="2" stroke-linecap="round"/>
+        <line x1="242.34863610037894" y1="194.57261466144303" x2="239.60799972745113" y2="195.79282459067042" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="239.16019611491197" y1="186.26644452187054" x2="236.30702656602648" y2="187.19349550499538" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="236.85745393762653" y1="177.67249371950953" x2="233.9230111354251" y2="178.29622879196282" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="235.4656388936968" y1="168.88491937775058" x2="232.48207320759195" y2="169.19850476755352" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="242.0" y1="160.0" x2="232.0" y2="160.0" stroke="#2FE0FF" stroke-width="2" stroke-linecap="round"/>
+        <line x1="235.4656388936968" y1="151.11508062224945" x2="232.48207320759195" y2="150.80149523244648" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="236.85745393762653" y1="142.32750628049044" x2="233.9230111354251" y2="141.70377120803715" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="239.16019611491194" y1="133.7335554781295" x2="236.30702656602648" y2="132.80650449500465" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="242.34863610037894" y1="125.42738533855697" x2="239.60799972745113" y2="124.20717540932958" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="252.45001850481378" y1="121.0" x2="243.78976446696942" y2="116.0" stroke="#7C8FA0" stroke-width="2" stroke-linecap="round"/>
+        <line x1="251.23355547812946" y1="110.03825355513979" x2="248.80650449500462" y2="108.27489779826237" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="256.8326898344215" y1="103.12389845949704" x2="254.60325535798933" y2="101.11650664042048" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="263.12389845949707" y1="96.83268983442147" x2="261.1165066404205" y2="94.6032553579893" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="270.03825355513976" y1="91.23355547812947" x2="268.2748977982624" y2="88.80650449500463" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="280.99999999999994" y1="92.45001850481381" x2="275.99999999999994" y2="83.78976446696942" stroke="#7C8FA0" stroke-width="2" stroke-linecap="round"/>
+        <line x1="285.427385338557" y1="82.34863610037891" x2="284.2071754093296" y2="79.60799972745112" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="293.73355547812946" y1="79.16019611491195" x2="292.8065044950046" y2="76.3070265660265" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="302.3275062804904" y1="76.85745393762653" x2="301.70377120803715" y2="73.92301113542511" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <line x1="311.1150806222495" y1="75.46563889369676" x2="310.8014952324465" y2="72.48207320759194" stroke="#7C8FA0" stroke-width="1" stroke-linecap="round"/>
+        <path d="M320,86 A74,74 0 0 1 367.6,103.3" fill="none" stroke="#2FE0FF" stroke-width="5" opacity="0.5"/>
+        <line x1="320" y1="160" x2="364.99513267805776" y2="106.37688898167154" stroke="#2FE0FF" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="320" cy="160" r="6" fill="#2FE0FF"/>
+        <text x="442" y="158" font-size="14" fill="#DCE7EF" text-anchor="start">SEQUENCE</text>
+        <text x="442" y="182" font-size="14" fill="#DCE7EF" text-anchor="start">TEMPO</text>
+      </g>
+    </svg>
+        </div>
+        <figcaption><b>FIG. 01</b> // Timing: sequence and tempo.</figcaption>
+      </figure>
+    </section>
+
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">02</div>
+        <div class="section-title">What to look for</div>
+        <div class="section-rule"></div>
+      </div>
+      <div class="tenet-list">
+        <div class="tenet-row"><div class="label">SEQUENCE</div><div class="desc">Which part moves first. In the lateral shuffle, the outside leg initiates and the inside leg finishes.</div></div>
+        <div class="tenet-row"><div class="label">TEMPO</div><div class="desc">Defensive footwork has to match, or slightly exceed, the rhythm of the attacking forward's cross-unders.</div></div>
+      </div>
+    </section>
+
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">03</div>
+        <div class="section-title">In the reports</div>
+        <div class="section-rule"></div>
+      </div>
+      <ul class="numbered">
+        <li><b>&gt;</b> <a class="more-link" href="../reports/backward-shuffle-gap-control.html">SKTR-TR-001, The Backward Shuffle for Gap Control</a>: matching the tempo of the forward's cross-unders.</li>
+      </ul>
+    </section>
+
+    <p class="dl"><a class="more-link" href="../downloads/sktr-five-tenets.pdf">DOWNLOAD ALL FIVE TENETS (PDF) &rarr;</a></p>
+    <div class="tenet-nav">
+      <span><a href="edges.html">&larr; 03 EDGES</a></span>
+      <span><a href="weight-transfer.html">05 WEIGHT TRANSFER &rarr;</a></span>
+    </div>
+
+    <div class="panel">
+      <div class="tag">[ AI DISCLOSURE ]</div>
+      <p>SKTR Development is a one-man team, and AI helped me with some tasks. I have a deep background in movement, physics, and math, and I would love to strengthen this work with other like minds.</p>
+    </div>
+  </article>
+
+  <footer>
+    <div class="brand">SKTR DEVELOPMENT &#47;&#47; SIMPLE KINESTHETIC TRANSITIONAL REQUIREMENTS</div>
+    <a href="mailto:losanvazquez@gmail.com">GET IN TOUCH &rarr;</a>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -89,6 +89,11 @@
     background:var(--panel); border:1px solid var(--panel-border);
     border-left:2px solid var(--cyan); padding:14px 12px; position:relative;
   }
+  a.tenet{ display:block; color:var(--text); text-decoration:none; transition:border-color .15s; }
+  a.tenet:hover{ border-color:var(--cyan); }
+  a.tenet .name::after{ content:" \2192"; color:var(--cyan-dim); font-weight:400; }
+  .tenet-dl{ margin-top:16px; font-family:var(--mono); font-size:12.5px; }
+  .tenet-dl a{ color:var(--cyan); text-decoration:none; border-bottom:1px solid var(--cyan-dim); padding-bottom:2px; }
   .tenet .n{ font-family:var(--mono); color:var(--cyan-dim); font-size:11px; }
   .tenet .name{ font-family:var(--sans); font-weight:700; font-size:13.5px; margin-top:6px; }
   @media (max-width:760px){
@@ -180,12 +185,13 @@
     <p class="mnemonic"><b>Mnemonic:</b> &ldquo;Penguins Slide Easily Through Water.&rdquo;</p>
 
     <div class="tenets">
-      <div class="tenet"><div class="n">01</div><div class="name">Posture</div></div>
-      <div class="tenet"><div class="n">02</div><div class="name">Spacing</div></div>
-      <div class="tenet"><div class="n">03</div><div class="name">Edges</div></div>
-      <div class="tenet"><div class="n">04</div><div class="name">Timing</div></div>
-      <div class="tenet"><div class="n">05</div><div class="name">Weight Transfer</div></div>
+      <a class="tenet" href="./tenets/posture.html"><div class="n">01</div><div class="name">Posture</div></a>
+      <a class="tenet" href="./tenets/spacing.html"><div class="n">02</div><div class="name">Spacing</div></a>
+      <a class="tenet" href="./tenets/edges.html"><div class="n">03</div><div class="name">Edges</div></a>
+      <a class="tenet" href="./tenets/timing.html"><div class="n">04</div><div class="name">Timing</div></a>
+      <a class="tenet" href="./tenets/weight-transfer.html"><div class="n">05</div><div class="name">Weight Transfer</div></a>
     </div>
+    <p class="tenet-dl"><a href="./downloads/sktr-five-tenets.pdf">DOWNLOAD ALL FIVE TENETS (PDF) &rarr;</a></p>
   </section>
 
   <section class="section">

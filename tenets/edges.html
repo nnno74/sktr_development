@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edges &mdash; SKTR Development</title>
+<meta name="description" content="Edges, tenet 03 of the five SKTR tenets: what it is, what to look for, and where it shows up in the SKTR reports.">
+<style>
+  :root{
+    --bg:#0D1319;
+    --grid-minor:#111924;
+    --grid-major:#161F2B;
+    --panel:#131C26;
+    --panel-border:#3A4A5A;
+    --cyan:#2FE0FF;
+    --cyan-dim:#1A7A94;
+    --text:#DCE7EF;
+    --text-dim:#7C8FA0;
+    --mono: 'Liberation Mono','SFMono-Regular',Consolas,Menlo,monospace;
+    --sans: 'Liberation Sans','Helvetica Neue',Arial,sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:var(--sans);
+    overflow-x:hidden;
+  }
+  body{
+    background-image:
+      repeating-linear-gradient(0deg, var(--grid-minor) 0 1px, transparent 1px 18px),
+      repeating-linear-gradient(90deg, var(--grid-minor) 0 1px, transparent 1px 18px),
+      repeating-linear-gradient(0deg, var(--grid-major) 0 1px, transparent 1px 90px),
+      repeating-linear-gradient(90deg, var(--grid-major) 0 1px, transparent 1px 90px);
+  }
+  .wrap{ max-width:760px; margin:0 auto; padding:0 24px; }
+
+  /* header, shared with home page */
+  header.top{ padding-top:40px; }
+  .wordmark{
+    font-family:var(--mono); font-weight:700; letter-spacing:0.45em;
+    color:var(--cyan); font-size:clamp(11px, 4.2vw, 20px); text-transform:uppercase;
+    white-space:nowrap; text-decoration:none; display:inline-block;
+  }
+  .doc-tag{
+    font-family:var(--mono); font-size:11px; color:var(--text-dim); letter-spacing:0.05em;
+    text-align:right; white-space:nowrap;
+  }
+  .top-row{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  .rule{ margin-top:10px; height:1px; background:var(--cyan-dim); position:relative; }
+  .rule::after{
+    content:""; position:absolute; top:-3px; left:0; right:0; height:7px;
+    background-image:repeating-linear-gradient(to right, var(--cyan-dim) 0 1px, transparent 1px 40px);
+    background-position:top; opacity:0.9;
+  }
+  .back-link{
+    font-family:var(--mono); font-size:11.5px; color:var(--text-dim); text-decoration:none; margin-top:10px; display:inline-block;
+  }
+  .back-link:hover{ color:var(--cyan); }
+  @media (max-width:480px){ .wordmark{ letter-spacing:0.12em; font-size:15px; } }
+  @media (max-width:360px){ .wordmark{ letter-spacing:0.08em; font-size:13px; } }
+
+  /* title block */
+  .titleblock{ padding:44px 0 8px; }
+  .kicker{ font-family:var(--mono); color:var(--cyan); font-size:12px; letter-spacing:0.08em; }
+  h1{ font-size:34px; line-height:1.18; margin:12px 0 0; }
+  .sub{ font-family:var(--mono); color:var(--cyan); font-size:13.5px; margin:14px 0 0; }
+  .meta{ font-family:var(--mono); font-size:11px; color:var(--text-dim); margin-top:18px; }
+  .meta a{ color:var(--cyan-dim); text-decoration:none; }
+  .meta a:hover{ color:var(--cyan); }
+  @media (max-width:600px){ h1{ font-size:26px; } }
+
+  /* panels: short version, field note, about */
+  .panel{
+    background:var(--panel); border:1px solid var(--panel-border); border-left:2px solid var(--cyan);
+    padding:20px 22px; margin-top:30px;
+  }
+  .panel .tag{ font-family:var(--mono); color:var(--cyan); font-size:11.5px; letter-spacing:0.05em; }
+  .panel p{ margin:12px 0 0; font-size:15px; line-height:1.7; }
+  .panel p:first-of-type{ margin-top:12px; }
+
+  /* body copy */
+  article{ font-size:15.5px; line-height:1.75; }
+  article p{ margin:16px 0; }
+  article .dim{ color:var(--text-dim); }
+  .section{ margin-top:56px; }
+  .section-head{ display:flex; align-items:baseline; gap:14px; }
+  .section-num{ font-family:var(--mono); color:var(--cyan-dim); font-size:13px; }
+  .section-title{
+    font-family:var(--sans); font-weight:700; text-transform:uppercase;
+    letter-spacing:0.05em; font-size:15px;
+  }
+  .section-rule{ flex:1; height:1px; background:var(--panel-border); }
+
+  ol.numbered, ul.numbered{ list-style:none; margin:18px 0; padding:0; }
+  ol.numbered li, ul.numbered li{ margin:14px 0; padding-left:0; }
+  ol.numbered b, ul.numbered b{ color:var(--cyan); font-family:var(--mono); font-weight:700; }
+
+  .tenet-list{ margin-top:20px; }
+  .tenet-row{
+    display:grid; grid-template-columns:150px 1fr; gap:16px; padding:12px 0;
+    border-top:1px solid var(--panel-border);
+  }
+  .tenet-row:last-child{ border-bottom:1px solid var(--panel-border); }
+  .tenet-row .label{ font-weight:700; font-size:14px; }
+  .tenet-row .desc{ color:var(--text-dim); font-size:14px; line-height:1.6; }
+  @media (max-width:600px){
+    .tenet-row{ grid-template-columns:1fr; gap:4px; }
+  }
+
+  /* figures */
+  figure{ margin:32px 0; }
+  .fig-frame{
+    position:relative; background:var(--panel); border:1px solid var(--panel-border); padding:28px 20px;
+  }
+  .fig-frame .corner{ position:absolute; width:9px; height:9px; }
+  .fig-frame .corner.tl{ top:-1px; left:-1px; border-top:1px solid var(--cyan); border-left:1px solid var(--cyan); }
+  .fig-frame .corner.tr{ top:-1px; right:-1px; border-top:1px solid var(--cyan); border-right:1px solid var(--cyan); }
+  .fig-frame .corner.bl{ bottom:-1px; left:-1px; border-bottom:1px solid var(--cyan); border-left:1px solid var(--cyan); }
+  .fig-frame .corner.br{ bottom:-1px; right:-1px; border-bottom:1px solid var(--cyan); border-right:1px solid var(--cyan); }
+  figcaption{
+    font-family:var(--mono); font-size:12px; color:var(--text-dim); margin-top:10px;
+  }
+  figcaption b{ color:var(--cyan); }
+  .fig-note{ font-family:var(--mono); font-size:12px; color:var(--text-dim); margin-top:-12px; }
+  .fig-note b{ color:var(--cyan); }
+  img.fig-exact{ display:block; width:100%; height:auto; }
+
+  .fig-svg svg{ display:block; max-width:100%; height:auto; }
+
+  /* data table */
+  .tbl-wrap{ overflow-x:auto; margin:20px 0; }
+  table.data{ border-collapse:collapse; width:100%; font-family:var(--mono); font-size:12.5px; }
+  table.data th{ color:var(--cyan); text-align:left; font-weight:700; padding:8px 10px; border-bottom:1px solid var(--cyan-dim); white-space:nowrap; }
+  table.data td{ padding:8px 10px; border-bottom:1px solid var(--panel-border); color:var(--text); white-space:nowrap; }
+  table.data tr.hl td{ color:var(--cyan); }
+  .formula{ font-family:var(--mono); color:var(--cyan); font-size:14px; background:var(--panel); border:1px solid var(--panel-border); padding:12px 16px; display:inline-block; }
+  h4{ font-family:var(--mono); color:var(--cyan); font-size:12.5px; letter-spacing:0.05em; text-transform:uppercase; margin:28px 0 0; }
+  h4 + p{ margin-top:8px; }
+  .more-link{ font-family:var(--mono); font-size:12.5px; color:var(--cyan); text-decoration:none; border-bottom:1px solid var(--cyan-dim); padding-bottom:2px; }
+  .more-link:hover{ border-bottom-color:var(--cyan); }
+
+  /* footer */
+  footer{
+    margin-top:70px; padding:26px 0 48px; border-top:1px solid var(--cyan-dim);
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+  }
+  footer .brand{ font-family:var(--mono); font-size:11px; color:var(--text-dim); letter-spacing:0.03em; }
+  footer a{ font-family:var(--mono); font-size:11px; color:var(--cyan); text-decoration:none; }
+  footer a:hover{ text-decoration:underline; }
+
+  .tenet-nav{ display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:40px; font-family:var(--mono); font-size:12px; }
+  .tenet-nav a{ color:var(--cyan); text-decoration:none; border-bottom:1px solid var(--cyan-dim); padding-bottom:2px; }
+  .tenet-nav a:hover{ border-bottom-color:var(--cyan); }
+  .letter{ font-family:var(--mono); color:var(--text-dim); font-size:12.5px; margin-top:12px; }
+  .letter b{ color:var(--cyan); }
+  .dl{ margin-top:18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="top-row">
+      <a class="wordmark" href="../index.html">S K T R  D E V E L O P M E N T</a>
+      <div class="doc-tag">SKTR TENET 03 / 05</div>
+    </div>
+    <div class="rule"></div>
+    <a class="back-link" href="../index.html">&larr; back to SKTR Development</a>
+  </header>
+
+  <div class="titleblock">
+    <div class="kicker">&gt; THE FIVE TENETS // 03</div>
+    <h1>Edges</h1>
+    <div class="letter">Penguins Slide <b>Easily</b> Through Water.</div>
+  </div>
+
+  <div class="panel">
+    <div class="tag">[ DEFINITION ]</div>
+    <p>Understanding how to apply pressure on the foot and skate to engage the inside and outside edges, and how the mechanics change with different ice and steel qualities.</p>
+  </div>
+
+  <article>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">01</div>
+        <div class="section-title">Diagram</div>
+        <div class="section-rule"></div>
+      </div>
+      <figure>
+        <div class="fig-frame fig-svg">
+          <span class="corner tl"></span><span class="corner tr"></span>
+          <span class="corner bl"></span><span class="corner br"></span>
+    <svg viewBox="0 0 640 280" width="100%" role="img" aria-label="Edges: both blades seen end-on from behind. The hollow between each blade's two edges; the inside edges face the body midline, the outside edges face away. Not to scale.">
+      <g font-family="'Liberation Mono',Consolas,Menlo,monospace">
+        <line x1="40" y1="222" x2="600" y2="222" stroke="#1A7A94" stroke-width="2" stroke-linecap="round"/>
+        <path d="M144,222 L144,70 L236,70 L236,222" fill="#1A2633" stroke="#DCE7EF" stroke-width="2.5"/>
+        <path d="M144.0,222.0 L146.3,219.1 L148.6,216.3 L150.9,213.7 L153.2,211.2 L155.5,208.9 L157.8,206.7 L160.1,204.7 L162.4,202.8 L164.7,201.1 L167.0,199.5 L169.3,198.1 L171.6,196.8 L173.9,195.7 L176.2,194.7 L178.5,193.9 L180.8,193.2 L183.1,192.7 L185.4,192.3 L187.7,192.1 L190.0,192.0 L192.3,192.1 L194.6,192.3 L196.9,192.7 L199.2,193.2 L201.5,193.9 L203.8,194.7 L206.1,195.7 L208.4,196.8 L210.7,198.1 L213.0,199.5 L215.3,201.1 L217.6,202.8 L219.9,204.7 L222.2,206.7 L224.5,208.9 L226.8,211.2 L229.1,213.7 L231.4,216.3 L233.7,219.1 L236.0,222.0" fill="#111924" stroke="#2FE0FF" stroke-width="2.5"/>
+        <circle cx="144" cy="222" r="5" fill="#2FE0FF"/>
+        <circle cx="236" cy="222" r="5" fill="#2FE0FF"/>
+        <path d="M404,222 L404,70 L496,70 L496,222" fill="#1A2633" stroke="#DCE7EF" stroke-width="2.5"/>
+        <path d="M404.0,222.0 L406.3,219.1 L408.6,216.3 L410.9,213.7 L413.2,211.2 L415.5,208.9 L417.8,206.7 L420.1,204.7 L422.4,202.8 L424.7,201.1 L427.0,199.5 L429.3,198.1 L431.6,196.8 L433.9,195.7 L436.2,194.7 L438.5,193.9 L440.8,193.2 L443.1,192.7 L445.4,192.3 L447.7,192.1 L450.0,192.0 L452.3,192.1 L454.6,192.3 L456.9,192.7 L459.2,193.2 L461.5,193.9 L463.8,194.7 L466.1,195.7 L468.4,196.8 L470.7,198.1 L473.0,199.5 L475.3,201.1 L477.6,202.8 L479.9,204.7 L482.2,206.7 L484.5,208.9 L486.8,211.2 L489.1,213.7 L491.4,216.3 L493.7,219.1 L496.0,222.0" fill="#111924" stroke="#2FE0FF" stroke-width="2.5"/>
+        <circle cx="404" cy="222" r="5" fill="#2FE0FF"/>
+        <circle cx="496" cy="222" r="5" fill="#2FE0FF"/>
+        <line x1="320" y1="50" x2="320" y2="262" stroke="#7C8FA0" stroke-width="1.5" stroke-dasharray="6 6" stroke-linecap="round"/>
+        <text x="320" y="40" font-size="13" fill="#7C8FA0" text-anchor="middle">BODY MIDLINE</text>
+        <text x="190" y="60" font-size="14" fill="#DCE7EF" text-anchor="middle">LEFT BLADE</text>
+        <text x="450" y="60" font-size="14" fill="#DCE7EF" text-anchor="middle">RIGHT BLADE</text>
+        <text x="236" y="250" font-size="14" fill="#2FE0FF" text-anchor="middle">INSIDE</text>
+        <text x="404" y="250" font-size="14" fill="#2FE0FF" text-anchor="middle">INSIDE</text>
+        <text x="144" y="250" font-size="14" fill="#DCE7EF" text-anchor="middle">OUTSIDE</text>
+        <text x="496" y="250" font-size="14" fill="#DCE7EF" text-anchor="middle">OUTSIDE</text>
+        <text x="190" y="160" font-size="12" fill="#7C8FA0" text-anchor="middle">HOLLOW</text>
+        <text x="450" y="160" font-size="12" fill="#7C8FA0" text-anchor="middle">HOLLOW</text>
+      </g>
+    </svg>
+        </div>
+        <figcaption><b>FIG. 01</b> // Both blades, seen end-on from behind. The inside edges face the body midline; the outside edges face away. Not to scale.</figcaption>
+      </figure>
+    </section>
+
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">02</div>
+        <div class="section-title">What to look for</div>
+        <div class="section-rule"></div>
+      </div>
+      <div class="tenet-list">
+        <div class="tenet-row"><div class="label">PRESSURE ON THE FOOT</div><div class="desc">Where the skater loads the blade to engage the inside or the outside edge.</div></div>
+        <div class="tenet-row"><div class="label">LEAN</div><div class="desc">Edge angle comes from the lean, and the lean comes from bending the knees and ankles.</div></div>
+        <div class="tenet-row"><div class="label">STEEL AND ICE</div><div class="desc">Hollow depth changes how much pressure it takes to engage an edge. A shallower hollow glides more and bites less, so the skater has to produce more lean for the same hold.</div></div>
+      </div>
+    </section>
+
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">03</div>
+        <div class="section-title">In the reports</div>
+        <div class="section-rule"></div>
+      </div>
+      <ul class="numbered">
+        <li><b>&gt;</b> <a class="more-link" href="../reports/roh-3-4-to-1-inch.html">SKTR-TR-002, Switching from 3/4&quot; to 1&quot; Radius of Hollow</a>: a first-hand test of a shallower hollow.</li>
+        <li><b>&gt;</b> <a class="more-link" href="../reports/edge-tilt.html">SKTR-TR-002 Note A, Edge Tilt</a>: the angle at the edge, and what it does and does not mean.</li>
+        <li><b>&gt;</b> <a class="more-link" href="../reports/backward-shuffle-gap-control.html">SKTR-TR-001, The Backward Shuffle for Gap Control</a>: the outside edge of the inside leg as the shuffle's power source.</li>
+      </ul>
+    </section>
+
+    <p class="dl"><a class="more-link" href="../downloads/sktr-five-tenets.pdf">DOWNLOAD ALL FIVE TENETS (PDF) &rarr;</a></p>
+    <div class="tenet-nav">
+      <span><a href="spacing.html">&larr; 02 SPACING</a></span>
+      <span><a href="timing.html">04 TIMING &rarr;</a></span>
+    </div>
+
+    <div class="panel">
+      <div class="tag">[ AI DISCLOSURE ]</div>
+      <p>SKTR Development is a one-man team, and AI helped me with some tasks. I have a deep background in movement, physics, and math, and I would love to strengthen this work with other like minds.</p>
+    </div>
+  </article>
+
+  <footer>
+    <div class="brand">SKTR DEVELOPMENT &#47;&#47; SIMPLE KINESTHETIC TRANSITIONAL REQUIREMENTS</div>
+    <a href="mailto:losanvazquez@gmail.com">GET IN TOUCH &rarr;</a>
+  </footer>
+
+</div>
+</body>
+</html>
