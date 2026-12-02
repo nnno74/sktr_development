@@ -71,6 +71,8 @@
   .sub{
     font-family:var(--mono); color:var(--cyan); font-size:14px; margin:14px 0 0;
   }
+  a.inline{ color:var(--cyan); text-decoration:none; border-bottom:1px solid var(--cyan-dim); }
+  a.inline:hover{ border-bottom-color:var(--cyan); }
   .lede{
     max-width:640px; color:var(--text); font-size:15.5px; line-height:1.65; margin:18px 0 0;
   }
@@ -201,7 +203,7 @@
       <div class="section-rule"></div>
     </div>
     <p class="lede">
-      Miyamoto Musashi's <em>The Book of Five Rings</em> helped me understand the art of skating:
+      Miyamoto Musashi's <a class="inline" href="https://archive.org/download/english-collections-k-z/The%20Book%20of%20Five%20Rings%20-%20Miyamoto%2C%20Musashi.pdf"><em>The Book of Five Rings</em></a> helped me understand the art of skating:
       his treatment of posture, weight transfer, and footwork and timing in swordsmanship maps
       onto how we move on the ice.
     </p>
