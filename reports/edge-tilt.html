@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edge Tilt (Y Angle Coming Soon) &mdash; SKTR Development</title>
+<meta name="description" content="Edge tilt: the angle of the hollow surface at the edge, what it does and does not mean, and how it leads into the Y angle. A companion note to SKTR-TR-002.">
+<style>
+  :root{
+    --bg:#0D1319;
+    --grid-minor:#111924;
+    --grid-major:#161F2B;
+    --panel:#131C26;
+    --panel-border:#3A4A5A;
+    --cyan:#2FE0FF;
+    --cyan-dim:#1A7A94;
+    --text:#DCE7EF;
+    --text-dim:#7C8FA0;
+    --mono: 'Liberation Mono','SFMono-Regular',Consolas,Menlo,monospace;
+    --sans: 'Liberation Sans','Helvetica Neue',Arial,sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:var(--sans);
+    overflow-x:hidden;
+  }
+  body{
+    background-image:
+      repeating-linear-gradient(0deg, var(--grid-minor) 0 1px, transparent 1px 18px),
+      repeating-linear-gradient(90deg, var(--grid-minor) 0 1px, transparent 1px 18px),
+      repeating-linear-gradient(0deg, var(--grid-major) 0 1px, transparent 1px 90px),
+      repeating-linear-gradient(90deg, var(--grid-major) 0 1px, transparent 1px 90px);
+  }
+  .wrap{ max-width:760px; margin:0 auto; padding:0 24px; }
+
+  /* header, shared with home page */
+  header.top{ padding-top:40px; }
+  .wordmark{
+    font-family:var(--mono); font-weight:700; letter-spacing:0.45em;
+    color:var(--cyan); font-size:clamp(11px, 4.2vw, 20px); text-transform:uppercase;
+    white-space:nowrap; text-decoration:none; display:inline-block;
+  }
+  .doc-tag{
+    font-family:var(--mono); font-size:11px; color:var(--text-dim); letter-spacing:0.05em;
+    text-align:right; white-space:nowrap;
+  }
+  .top-row{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  .rule{ margin-top:10px; height:1px; background:var(--cyan-dim); position:relative; }
+  .rule::after{
+    content:""; position:absolute; top:-3px; left:0; right:0; height:7px;
+    background-image:repeating-linear-gradient(to right, var(--cyan-dim) 0 1px, transparent 1px 40px);
+    background-position:top; opacity:0.9;
+  }
+  .back-link{
+    font-family:var(--mono); font-size:11.5px; color:var(--text-dim); text-decoration:none; margin-top:10px; display:inline-block;
+  }
+  .back-link:hover{ color:var(--cyan); }
+  @media (max-width:480px){ .wordmark{ letter-spacing:0.12em; font-size:15px; } }
+  @media (max-width:360px){ .wordmark{ letter-spacing:0.08em; font-size:13px; } }
+
+  /* title block */
+  .titleblock{ padding:44px 0 8px; }
+  .kicker{ font-family:var(--mono); color:var(--cyan); font-size:12px; letter-spacing:0.08em; }
+  h1{ font-size:34px; line-height:1.18; margin:12px 0 0; }
+  .sub{ font-family:var(--mono); color:var(--cyan); font-size:13.5px; margin:14px 0 0; }
+  .meta{ font-family:var(--mono); font-size:11px; color:var(--text-dim); margin-top:18px; }
+  .meta a{ color:var(--cyan-dim); text-decoration:none; }
+  .meta a:hover{ color:var(--cyan); }
+  @media (max-width:600px){ h1{ font-size:26px; } }
+
+  /* panels: short version, field note, about */
+  .panel{
+    background:var(--panel); border:1px solid var(--panel-border); border-left:2px solid var(--cyan);
+    padding:20px 22px; margin-top:30px;
+  }
+  .panel .tag{ font-family:var(--mono); color:var(--cyan); font-size:11.5px; letter-spacing:0.05em; }
+  .panel p{ margin:12px 0 0; font-size:15px; line-height:1.7; }
+  .panel p:first-of-type{ margin-top:12px; }
+
+  /* body copy */
+  article{ font-size:15.5px; line-height:1.75; }
+  article p{ margin:16px 0; }
+  article .dim{ color:var(--text-dim); }
+  .section{ margin-top:56px; }
+  .section-head{ display:flex; align-items:baseline; gap:14px; }
+  .section-num{ font-family:var(--mono); color:var(--cyan-dim); font-size:13px; }
+  .section-title{
+    font-family:var(--sans); font-weight:700; text-transform:uppercase;
+    letter-spacing:0.05em; font-size:15px;
+  }
+  .section-rule{ flex:1; height:1px; background:var(--panel-border); }
+
+  ol.numbered, ul.numbered{ list-style:none; margin:18px 0; padding:0; }
+  ol.numbered li, ul.numbered li{ margin:14px 0; padding-left:0; }
+  ol.numbered b, ul.numbered b{ color:var(--cyan); font-family:var(--mono); font-weight:700; }
+
+  .tenet-list{ margin-top:20px; }
+  .tenet-row{
+    display:grid; grid-template-columns:150px 1fr; gap:16px; padding:12px 0;
+    border-top:1px solid var(--panel-border);
+  }
+  .tenet-row:last-child{ border-bottom:1px solid var(--panel-border); }
+  .tenet-row .label{ font-weight:700; font-size:14px; }
+  .tenet-row .desc{ color:var(--text-dim); font-size:14px; line-height:1.6; }
+  @media (max-width:600px){
+    .tenet-row{ grid-template-columns:1fr; gap:4px; }
+  }
+
+  /* figures */
+  figure{ margin:32px 0; }
+  .fig-frame{
+    position:relative; background:var(--panel); border:1px solid var(--panel-border); padding:28px 20px;
+  }
+  .fig-frame .corner{ position:absolute; width:9px; height:9px; }
+  .fig-frame .corner.tl{ top:-1px; left:-1px; border-top:1px solid var(--cyan); border-left:1px solid var(--cyan); }
+  .fig-frame .corner.tr{ top:-1px; right:-1px; border-top:1px solid var(--cyan); border-right:1px solid var(--cyan); }
+  .fig-frame .corner.bl{ bottom:-1px; left:-1px; border-bottom:1px solid var(--cyan); border-left:1px solid var(--cyan); }
+  .fig-frame .corner.br{ bottom:-1px; right:-1px; border-bottom:1px solid var(--cyan); border-right:1px solid var(--cyan); }
+  figcaption{
+    font-family:var(--mono); font-size:12px; color:var(--text-dim); margin-top:10px;
+  }
+  figcaption b{ color:var(--cyan); }
+  .fig-note{ font-family:var(--mono); font-size:12px; color:var(--text-dim); margin-top:-12px; }
+  .fig-note b{ color:var(--cyan); }
+  img.fig-exact{ display:block; width:100%; height:auto; }
+
+  .fig-svg svg{ display:block; max-width:100%; height:auto; }
+
+  /* data table */
+  .tbl-wrap{ overflow-x:auto; margin:20px 0; }
+  table.data{ border-collapse:collapse; width:100%; font-family:var(--mono); font-size:12.5px; }
+  table.data th{ color:var(--cyan); text-align:left; font-weight:700; padding:8px 10px; border-bottom:1px solid var(--cyan-dim); white-space:nowrap; }
+  table.data td{ padding:8px 10px; border-bottom:1px solid var(--panel-border); color:var(--text); white-space:nowrap; }
+  table.data tr.hl td{ color:var(--cyan); }
+  .formula{ font-family:var(--mono); color:var(--cyan); font-size:14px; background:var(--panel); border:1px solid var(--panel-border); padding:12px 16px; display:inline-block; }
+  h4{ font-family:var(--mono); color:var(--cyan); font-size:12.5px; letter-spacing:0.05em; text-transform:uppercase; margin:28px 0 0; }
+  h4 + p{ margin-top:8px; }
+  .more-link{ font-family:var(--mono); font-size:12.5px; color:var(--cyan); text-decoration:none; border-bottom:1px solid var(--cyan-dim); padding-bottom:2px; }
+  .more-link:hover{ border-bottom-color:var(--cyan); }
+
+  /* footer */
+  footer{
+    margin-top:70px; padding:26px 0 48px; border-top:1px solid var(--cyan-dim);
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+  }
+  footer .brand{ font-family:var(--mono); font-size:11px; color:var(--text-dim); letter-spacing:0.03em; }
+  footer a{ font-family:var(--mono); font-size:11px; color:var(--cyan); text-decoration:none; }
+  footer a:hover{ text-decoration:underline; }
+
+  .panel.teaser{ border-style:dashed; border-left:2px solid var(--cyan); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="top-row">
+      <a class="wordmark" href="../index.html">S K T R  D E V E L O P M E N T</a>
+      <div class="doc-tag">DOC. SKTR-TR-002 / NOTE A</div>
+    </div>
+    <div class="rule"></div>
+    <a class="back-link" href="./roh-3-4-to-1-inch.html">&larr; back to SKTR-TR-002, Switching from 3/4&quot; to 1&quot; Radius of Hollow</a>
+  </header>
+
+  <div class="titleblock">
+    <div class="kicker">&gt; COMPANION NOTE // BLADE GEOMETRY</div>
+    <h1>Edge Tilt (Y Angle Coming Soon)</h1>
+    <div class="sub">&gt; the angle of the hollow at the edge, and what it does and does not mean</div>
+  </div>
+
+  <div class="panel">
+    <div class="tag">[ THE SHORT VERSION ]</div>
+    <p>Edge tilt is the angle at which the hollow surface rises from the edge, measured from horizontal. A deeper hollow gives a steeper tilt and more hold; a shallower hollow gives a gentler tilt and more glide. It is not the lean needed to get onto an edge. The skater supplies the lean, and the lean is where the Y angle begins.</p>
+  </div>
+
+  <article>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">01</div>
+        <div class="section-title">What edge tilt is</div>
+        <div class="section-rule"></div>
+      </div>
+      <p>The hollow is a short arc of the grinding wheel's circle. Right at the edge, the hollow surface is not flat: it rises into the groove at a small angle. That angle is the <b>edge tilt, &theta;</b>.</p>
+      <p><b>Edge tilt is measured from the horizontal plane</b>: the flat line of the ice, with the blade standing straight up. Said the other way, the radius from the wheel's center to the edge sits &theta; away from vertical. Both describe the same angle, because the hollow surface is tangent to the circle and a tangent is always perpendicular to its radius.</p>
+      <div class="formula">sin &theta; = (w/2) / R</div>
+      <p>Here w is the blade width and R is the radius of hollow. On a 2.9 mm blade, a 3/4&quot; hollow gives &theta; = 4.37&deg; and a 1&quot; hollow gives &theta; = 3.27&deg;, about 25% less. It falls in the same proportion as the hollow depth.</p>
+      <figure>
+        <div class="fig-frame fig-svg">
+          <span class="corner tl"></span><span class="corner tr"></span>
+          <span class="corner bl"></span><span class="corner br"></span>
+    <svg viewBox="0 0 640 300" width="100%" role="img" aria-label="FIG. 01: close-up of one edge. The side wall is vertical, the ice is horizontal, and the hollow surface rises from the edge at the edge tilt angle theta above horizontal. The steel wedge between the side wall and the hollow surface is the included angle, 90 degrees minus theta.">
+      <g font-family="'Liberation Mono',Consolas,Menlo,monospace">
+        <path d="M200,40 L200,230 L580,128.2 L580,40 Z" fill="#1A2633" stroke="none"/>
+        <text x="420" y="90" font-size="17" fill="#7C8FA0" text-anchor="middle">STEEL</text>
+        <line x1="40" y1="230" x2="620" y2="230" stroke="#1A7A94" stroke-width="2"/>
+        <text x="40" y="258" font-size="16" fill="#7C8FA0">ICE / HORIZONTAL (blade upright)</text>
+        <line x1="200" y1="40" x2="200" y2="230" stroke="#DCE7EF" stroke-width="2.5"/>
+        <text x="188" y="80" font-size="16" fill="#DCE7EF" text-anchor="end">SIDE WALL</text>
+        <line x1="200" y1="230" x2="580" y2="128.2" stroke="#2FE0FF" stroke-width="3"/>
+        <text x="580" y="200.2" font-size="16" fill="#2FE0FF" text-anchor="end">HOLLOW SURFACE</text>
+        <path d="M350,230 A150,150 0 0 0 344.9,191.2" fill="none" stroke="#2FE0FF" stroke-width="1.5"/>
+        <text x="360" y="222" font-size="20" fill="#2FE0FF">&#952;</text>
+        <path d="M200,160 A70,70 0 0 1 267.6,211.9" fill="none" stroke="#DCE7EF" stroke-width="1.5"/>
+        <text x="258" y="148" font-size="16" fill="#DCE7EF">90&#176; &#8722; &#952;</text>
+        <circle cx="200" cy="230" r="5" fill="#2FE0FF"/>
+        <text x="200" y="286" font-size="16" fill="#7C8FA0" text-anchor="middle">EDGE</text>
+      </g>
+    </svg>
+        </div>
+        <figcaption><b>FIG. 01</b> // One edge, seen end-on. The real edge tilt is only 2 to 7&deg;, so it is drawn at 15&deg; to make it visible.</figcaption>
+      </figure>
+    </section>
+
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">02</div>
+        <div class="section-title">The included steel angle</div>
+        <div class="section-rule"></div>
+      </div>
+      <p>The <b>included steel angle</b> is the wedge of steel at the edge, between the vertical side wall and the hollow surface. It equals 90&deg; &minus; &theta;.</p>
+      <div class="tbl-wrap">
+        <table class="data">
+          <tr><th>ROH</th><th>Edge tilt &theta; @ 2.9 mm</th><th>Included angle</th></tr>
+          <tr><td>1/2&quot;</td><td>6.56°</td><td>83.4°</td></tr>
+          <tr><td>5/8&quot;</td><td>5.24°</td><td>84.8°</td></tr>
+          <tr class="hl"><td>3/4&quot;</td><td>4.37°</td><td>85.6°</td></tr>
+          <tr><td>7/8&quot;</td><td>3.74°</td><td>86.3°</td></tr>
+          <tr class="hl"><td>1&quot;</td><td>3.27°</td><td>86.7°</td></tr>
+          <tr><td>1 1/8&quot;</td><td>2.91°</td><td>87.1°</td></tr>
+          <tr><td>1 1/4&quot;</td><td>2.62°</td><td>87.4°</td></tr>
+          <tr><td>1 1/2&quot;</td><td>2.18°</td><td>87.8°</td></tr>
+        </table>
+      </div>
+      <p>A kitchen knife is sharpened to roughly 15 to 20&deg; per side. A skate edge is close to a square corner, 83 to 88&deg;. A larger included angle (a shallower hollow) is a blunter corner that rolls over and dulls more slowly.</p>
+    </section>
+
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">03</div>
+        <div class="section-title">What edge tilt is not</div>
+        <div class="section-rule"></div>
+      </div>
+      <p>Edge tilt is <b>not</b> the lean angle needed to get onto an edge. On perfectly hard, flat ice, any lean at all moves the weight onto one edge, because the blade pivots on that edge and the other edge lifts. On real ice the edges sink in slightly, so a small lean can keep both edges in contact. How much lean it takes to come off the second edge depends on how far the edges sink into the ice, not on &theta;.</p>
+      <p>What edge tilt does set is how steeply the hollow wall rises beside the edge. A useful picture: under load, some ice sits in the hollow, against the edge. For the blade to slide sideways, it has to push past that ice up the ramp of the hollow wall. A steeper ramp (deeper hollow, larger &theta;) holds better. A gentler ramp (shallower hollow, smaller &theta;) lets go sooner.</p>
+      <p class="dim">That picture is a model, not settled physics. How ice friction and edge grip work is still studied: the old idea that pressure melts the ice under the blade has been ruled out, and current explanations involve a thin liquid-like layer on the ice surface and the blade plowing into the ice. The model fits what skaters feel on the ice, which is what makes it useful for coaching.</p>
+    </section>
+
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">04</div>
+        <div class="section-title">Edge tilt and lean</div>
+        <div class="section-rule"></div>
+      </div>
+      <p>In a hard turn a skater leans the blade tens of degrees. Edge tilt is only 2 to 7&deg;. So the hollow is a small correction on top of a large lean.</p>
+      <p>When &theta; drops by a quarter, going from 3/4&quot; to 1&quot;, the hold that is lost has to come from somewhere else: more lean, so the edge digs in harder. The knees and ankles produce that lean. This is why a shallower hollow asks for a larger turning radius at the same lean, punched sharp turns, and a deeper stance at full speed, as described in <a class="more-link" href="./roh-3-4-to-1-inch.html">SKTR-TR-002</a>.</p>
+    </section>
+
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">05</div>
+        <div class="section-title">Toward the Y angle</div>
+        <div class="section-rule"></div>
+      </div>
+      <p>Edge tilt is fixed at the sharpening machine. The lean is produced by the skater, and that is where the <b>Y angle</b> comes in. As defined in <a class="more-link" href="./backward-shuffle-gap-control.html">SKTR-TR-001</a>, the Y angle is the obtuse angle created by the shape of the skate blade on the ice: a higher obtuse angle means the blade leans further over, and the mechanical leverage grows.</p>
+      <p>The two work together. The sharpening decides how much the edge holds at a given lean; the Y angle is how much lean the skater produces.</p>
+    </section>
+
+    <div class="panel">
+      <div class="tag">[ AI DISCLOSURE ]</div>
+      <p>AI helped with this process, from writing and checking the math to building the diagrams and this site. I am also able to help train people for their AI needs. Get in touch below.</p>
+    </div>
+  </article>
+
+  <footer>
+    <div class="brand">SKTR DEVELOPMENT &#47;&#47; SIMPLE KINESTHETIC TRANSITIONAL REQUIREMENTS</div>
+    <a href="mailto:losanvazquez@gmail.com">GET IN TOUCH &rarr;</a>
+  </footer>
+
+</div>
+</body>
+</html>
